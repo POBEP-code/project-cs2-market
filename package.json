@@ -1,0 +1,12 @@
+{
+  "name": "cs2-market-tracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CS2 Market Tracker with Apple Liquid Glass UI, Steam OpenID inventory sync, PostgreSQL price history, and AI Forecast by Gemini.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

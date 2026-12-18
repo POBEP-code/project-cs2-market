@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CS2 Market Tracker — Liquid Glass · Steam · AI Forecast by Gemini</title>
+  <style>
+    /* ============================================================
+       Apple Liquid Glass Design System (original implementation)
+       Inspired by MIT concepts: DevBehindYou/LiquidLens, iFarouqDev/iFarouqCSS
+       ============================================================ */
+    :root {
+      --bg: #05070c;
+      --mesh-1: rgba(24, 72, 148, 0.42);
+      --mesh-2: rgba(14, 116, 144, 0.30);
+      --mesh-3: rgba(94, 53, 177, 0.28);
+      --mesh-4: rgba(48, 209, 88, 0.10);
+
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.105) 0%, rgba(255, 255, 255, 0.032) 48%, rgba(255, 255, 255, 0.058) 100%);
+      --glass-bg-strong: linear-gradient(160deg, rgba(28, 32, 44, 0.78) 0%, rgba(14, 17, 26, 0.86) 100%);
+      --glass-tile: rgba(255, 255, 255, 0.055);
+      --glass-hover: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.145);
+      --glass-rim-top: rgba(255, 255, 255, 0.26);
+      --glass-rim-bot: rgba(255, 255, 255, 0.04);
+      --glass-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.68), inset 0 1px 0 var(--glass-rim-top), inset 0 -1px 0 var(--glass-rim-bot);
+      --glass-shadow-sm: 0 8px 24px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+      --text: #f5f7fb;
+      --text-2: rgba(235, 238, 248, 0.68);
+      --text-3: rgba(235, 238, 248, 0.42);
+      --sep: rgba(255, 255, 255, 0.10);
+
+      --accent: #64d2ff;
+      --blue: #0a84ff;
+      --ai-a: #7c8cff;
+      --ai-b: #38bdf8;
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.18);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.18);
+      --steam-bg: linear-gradient(135deg, rgba(27, 40, 56, 0.85), rgba(42, 71, 94, 0.72));
+
+      --r-xl: 28px;
+      --r-lg: 22px;
+      --r-md: 16px;
+      --r-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #e7eef8;
+      --mesh-1: rgba(125, 185, 255, 0.52);
+      --mesh-2: rgba(130, 224, 242, 0.42);
+      --mesh-3: rgba(203, 182, 255, 0.46);
+      --mesh-4: rgba(145, 238, 175, 0.25);
+
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.44) 50%, rgba(255, 255, 255, 0.62) 100%);
+      --glass-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 246, 252, 0.82) 100%);
+      --glass-tile: rgba(255, 255, 255, 0.52);
+      --glass-hover: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-rim-top: rgba(255, 255, 255, 0.96);
+      --glass-rim-bot: rgba(140, 160, 190, 0.16);
+      --glass-shadow: 0 18px 42px -18px rgba(31, 48, 86, 0.22), inset 0 1px 0 var(--glass-rim-top), inset 0 -1px 0 var(--glass-rim-bot);
+      --glass-shadow-sm: 0 8px 20px -10px rgba(31, 48, 86, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+      --text: #0f172a;
+      --text-2: rgba(30, 41, 59, 0.72);
+      --text-3: rgba(30, 41, 59, 0.46);
+      --sep: rgba(15, 23, 42, 0.10);
+      --accent: #007aff;
+      --green: #16a34a;
+      --red: #dc2626;
+      --orange: #d97706;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Refraction Backdrop */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 14%, var(--mesh-1) 0%, transparent 45%),
+        radial-gradient(circle at 86% 20%, var(--mesh-2) 0%, transparent 42%),
+        radial-gradient(circle at 72% 85%, var(--mesh-3) 0%, transparent 48%),
+        radial-gradient(circle at 22% 82%, var(--mesh-4) 0%, transparent 40%),
+        var(--bg);
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.45;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 380px; height: 380px; background: var(--blue); top: -80px; left: -60px; opacity: 0.22; }
+    .orb-2 { width: 320px; height: 320px; background: var(--ai-a); bottom: -60px; right: -40px; opacity: 0.20; animation-delay: -7s; }
+    .orb-3 { width: 260px; height: 260px; background: #06b6d4; top: 40%; left: 52%; opacity: 0.14; animation-delay: -13s; }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -22px) scale(1.08); }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+    .neutral { color: var(--text-2); }
+
+    /* Liquid Glass Surface */
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+    }
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.0) 32%, rgba(255,255,255,0.03) 100%);
+      opacity: 0.65;
+    }
+    .glass > * { position: relative; z-index: 1; }
+
+    .card { padding: 18px; margin-bottom: 14px; }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.55px;
+      color: var(--text-2); margin: 0; display: flex; align-items: center; gap: 7px;
+    }
+
+    /* Liquid Glass Buttons */
+    .lg-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 100%);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      color: var(--text);
+      font-family: var(--font); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 18px -8px rgba(0,0,0,0.45);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+    [data-theme="light"] .lg-btn {
+      background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.48) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 6px 16px -8px rgba(15,23,42,0.22);
+    }
+    .lg-btn:hover { background: var(--glass-hover); border-color: rgba(255,255,255,0.28); }
+    .lg-btn:active { transform: scale(0.955); box-shadow: inset 0 2px 6px rgba(0,0,0,0.25); }
+    .lg-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .lg-btn-accent {
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.58), rgba(56, 189, 248, 0.44));
+      border-color: rgba(125, 211, 252, 0.48);
+      color: #fff;
+    }
+    .lg-btn-ai {
+      background: linear-gradient(135deg, rgba(124, 140, 255, 0.58), rgba(56, 189, 248, 0.44));
+      border-color: rgba(165, 180, 252, 0.52);
+      color: #fff;
+    }
+    .lg-btn-steam {
+      background: var(--steam-bg);
+      border-color: rgba(102, 192, 244, 0.45);
+      color: #fff;
+    }
+    .lg-btn-green { background: rgba(48, 209, 88, 0.20); border-color: rgba(48, 209, 88, 0.40); color: var(--green); }
+    .lg-btn-red { background: rgba(255, 69, 58, 0.18); border-color: rgba(255, 69, 58, 0.36); color: var(--red); }
+    .lg-btn-sm { padding: 6px 11px; font-size: 12px; }
+    .lg-btn-xs { padding: 4px 9px; font-size: 11px; }
+    .lg-btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+
+    /* Layout Shell */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: 100dvh;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 14px calc(92px + env(safe-area-inset-bottom));
+      gap: 16px;
+    }
+
+    /* Desktop Floating Glass Sidebar */
+    .sidebar { display: none; }
+    @media (min-width: 960px) {
+      .layout {
+        grid-template-columns: 248px minmax(0, 1fr);
+        padding: 18px 22px 32px;
+        align-items: start;
+      }
+      .sidebar {
+        display: flex; flex-direction: column; gap: 14px;
+        position: sticky; top: 18px;
+        padding: 18px 14px;
+        min-height: calc(100dvh - 36px);
+      }
+      .bottom-dock { display: none !important; }
+      .top-bar { margin: 0 0 16px !important; border-radius: var(--r-lg); }
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 11px; padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--sep);
+    }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(10,132,255,0.65), rgba(124,140,255,0.65));
+      border: 1px solid rgba(255,255,255,0.34);
+      font-weight: 800; font-size: 13px; color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px;
+      width: 100%; text-align: left;
+      padding: 10px 12px; border-radius: 14px;
+      background: transparent; border: 1px solid transparent;
+      color: var(--text-2); font-family: var(--font); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .nav-item:hover { background: var(--glass-tile); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+      border-color: var(--glass-border);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .nav-item svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+    /* Mobile Top Header */
+    .top-bar {
+      position: sticky; top: 0; z-index: 40;
+      margin: 0 -14px 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      border-radius: 0 0 22px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .top-title { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; margin: 0; }
+    .top-sub { font-size: 11px; color: var(--text-2); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); display: inline-block; }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.err { background: var(--red); }
+    .dot.load { background: var(--orange); animation: pulse 1s infinite; }
+
+    /* Floating Bottom Liquid Glass Dock (Mobile / Tablet) */
+    .bottom-dock {
+      position: fixed;
+      left: 50%; bottom: calc(10px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 18px); max-width: 560px;
+      z-index: 60;
+      border-radius: 26px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+    }
+    .dock-btn {
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-2);
+      border-radius: 20px;
+      padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: var(--font); font-size: 9.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+      white-space: nowrap; overflow: hidden;
+    }
+    .dock-btn svg { width: 19px; height: 19px; }
+    .dock-btn.active {
+      background: rgba(255,255,255,0.16);
+      border-color: rgba(255,255,255,0.22);
+      color: var(--text);
+    }
+
+    .tab-view { animation: fadeIn 0.24s ease; }
+
+    /* Responsive Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    .kpi-card { padding: 14px 15px; border-radius: var(--r-md); }
+    .kpi-label { font-size: 11px; color: var(--text-2); font-weight: 600; margin-bottom: 4px; }
+    .kpi-val { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; }
+    .kpi-sub { font-size: 11px; color: var(--text-2); margin-top: 3px; }
+
+    .dash-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) { .dash-grid { grid-template-columns: 1.15fr 0.85fr; } }
+
+    .ai-horizons { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px 0; }
+    @media (min-width: 620px) { .ai-horizons { grid-template-columns: repeat(3, 1fr); } }
+    .horizon-card {
+      background: var(--glass-tile);
+      border: 1px solid var(--sep);
+      border-radius: var(--r-md);
+      padding: 13px;
+    }
+
+    /* Variant 2 Pinned Widget Card */
+    .ios-widget-stage {
+      display: flex; justify-content: center;
+      padding: 16px 12px;
+      border-radius: var(--r-lg);
+      background: radial-gradient(circle at 22% 18%, rgba(10,132,255,0.22), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(124,140,255,0.20), transparent 50%),
+                  rgba(0,0,0,0.22);
+      border: 1px solid var(--sep);
+    }
+    .ios-widget {
+      width: 100%; max-width: 382px;
+      border-radius: 26px;
+      padding: 15px 16px;
+      background: linear-gradient(155deg, rgba(28,32,44,0.82), rgba(14,17,26,0.90));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 18px 40px rgba(0,0,0,0.45);
+      color: #fff;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
+    }
+    .ios-widget.size-small { max-width: 196px; min-height: 184px; }
+    .w-header-v2 { display: flex; align-items: center; gap: 10px; }
+    .w-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+    }
+    .w-icon img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+    .w-right-v2 { margin-left: auto; text-align: right; flex-shrink: 0; max-width: 48%; }
+    .w-price-v2 { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.1; }
+    .w-delta-pill {
+      display: inline-block; margin-top: 3px;
+      padding: 2px 7px; border-radius: 8px;
+      font-size: 10.5px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.10);
+      white-space: nowrap;
+    }
+    .w-delta-pill.up { background: rgba(48,209,88,0.22); border-color: rgba(48,209,88,0.38); color: #5ee980; }
+    .w-delta-pill.down { background: rgba(255,69,58,0.22); border-color: rgba(255,69,58,0.38); color: #ff7b72; }
+    .w-spark { width: 100%; height: 50px; display: block; margin-top: 10px; }
+    .w-foot { display: flex; justify-content: space-between; font-size: 10px; color: rgba(235,238,248,0.62); margin-top: 5px; gap: 8px; }
+
+    /* Pills & Segmented Controls */
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 999px; gap: 2px;
+      background: rgba(0,0,0,0.20); border: 1px solid var(--sep);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    [data-theme="light"] .seg { background: rgba(15,23,42,0.06); }
+    .seg::-webkit-scrollbar { display: none; }
+    .seg button {
+      border: none; background: transparent; color: var(--text-2);
+      font-family: var(--font); font-size: 12px; font-weight: 600;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .seg button.active {
+      background: rgba(255,255,255,0.18); color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    [data-theme="light"] .seg button.active { background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,0.12); }
+
+    .pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .pills::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--sep); background: var(--glass-tile); color: var(--text-2);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; font-family: var(--font); transition: all 0.15s ease;
+    }
+    .chip.active { background: rgba(10,132,255,0.34); border-color: rgba(100,210,255,0.52); color: #fff; }
+    [data-theme="light"] .chip.active { background: var(--blue); color: #fff; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: var(--glass-tile); border: 1px solid var(--sep); color: var(--text-2);
+      white-space: nowrap;
+    }
+    .badge-qty { background: rgba(100,210,255,0.20); border-color: rgba(100,210,255,0.40); color: var(--accent); }
+    .badge-ai { background: linear-gradient(135deg, rgba(124,140,255,0.26), rgba(56,189,248,0.22)); border-color: rgba(165,180,252,0.45); color: #c7d2fe; }
+    [data-theme="light"] .badge-ai { color: #3730a3; }
+    .badge-up { background: var(--green-soft); border-color: rgba(48,209,88,0.35); color: var(--green); }
+    .badge-down { background: var(--red-soft); border-color: rgba(255,69,58,0.35); color: var(--red); }
+    .badge-warn { background: var(--orange-soft); border-color: rgba(255,159,10,0.38); color: var(--orange); }
+
+    /* Charts */
+    .chart-wrap { position: relative; width: 100%; height: 270px; touch-action: none; user-select: none; margin-top: 8px; }
+    .chart-wrap.compact { height: 220px; }
+    .chart-wrap canvas { width: 100%; height: 100%; display: block; }
+    .chart-tip {
+      position: absolute; top: 8px; left: 10px;
+      padding: 7px 11px; border-radius: 12px;
+      font-size: 11.5px; pointer-events: none;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--glass-shadow-sm);
+      max-width: calc(100% - 20px);
+    }
+    .chart-empty {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px; gap: 8px;
+      border-radius: var(--r-md); border: 1px dashed var(--sep);
+      background: var(--glass-tile); color: var(--text-2); font-size: 13px;
+    }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 11.5px; color: var(--text-2); }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-line { width: 16px; height: 2.5px; border-radius: 2px; }
+    .leg-dash { width: 16px; height: 0; border-top: 2.5px dashed var(--ai-a); }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 13px; border-radius: 14px;
+      background: rgba(0,0,0,0.22); border: 1px solid var(--sep);
+      color: var(--text); font-family: var(--font); font-size: 14px; outline: none;
+      transition: border-color 0.16s ease;
+    }
+    [data-theme="light"] .input, [data-theme="light"] .select, [data-theme="light"] .textarea { background: rgba(255,255,255,0.72); }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 110px; resize: vertical; }
+
+    /* Item Rows & Responsive Market Table */
+    .item-row {
+      display: flex; align-items: center; gap: 11px; padding: 12px 4px;
+      border-bottom: 1px solid var(--sep);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-thumb {
+      width: 48px; height: 48px; border-radius: 13px;
+      background: var(--glass-tile); border: 1px solid var(--sep);
+      display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+    }
+    .item-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .item-name:hover { color: var(--accent); }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--text-2); margin-top: 3px; }
+    .item-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+    .item-price-col { text-align: right; flex-shrink: 0; min-width: 96px; }
+    .mini-spark { width: 84px; height: 30px; display: block; }
+
+    .table-scroll { overflow-x: auto; }
+    table.market-tbl { width: 100%; border-collapse: collapse; min-width: 720px; }
+    table.market-tbl th {
+      text-align: left; font-size: 11px; font-weight: 700; color: var(--text-2);
+      text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 8px 10px; border-bottom: 1px solid var(--sep);
+    }
+    table.market-tbl td { padding: 10px; border-bottom: 1px solid var(--sep); font-size: 13px; vertical-align: middle; }
+    table.market-tbl tr:last-child td { border-bottom: none; }
+    table.market-tbl tr:hover td { background: var(--glass-tile); }
+
+    /* Stats & Setting Rows */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    @media (min-width: 620px) { .stats-grid { grid-template-columns: repeat(5, 1fr); } }
+    .stat-tile { background: var(--glass-tile); border: 1px solid var(--sep); border-radius: var(--r-sm); padding: 9px 11px; }
+    .stat-lbl { font-size: 10.5px; color: var(--text-2); margin-bottom: 2px; }
+    .stat-v { font-size: 14px; font-weight: 700; }
+
+    .setting-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--sep); flex-wrap: wrap;
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .banner {
+      border-radius: var(--r-md); padding: 12px 14px; font-size: 12.5px; line-height: 1.45;
+      margin-bottom: 12px; border: 1px solid var(--sep); background: var(--glass-tile);
+    }
+    .banner-err { background: var(--red-soft); border-color: rgba(255,69,58,0.40); }
+    .banner-warn { background: var(--orange-soft); border-color: rgba(255,159,10,0.40); }
+    .banner-ok { background: var(--green-soft); border-color: rgba(48,209,88,0.38); }
+    .banner-ai { background: linear-gradient(135deg, rgba(124,140,255,0.16), rgba(56,189,248,0.12)); border-color: rgba(165,180,252,0.38); }
+
+    /* Modal Sheet */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(2, 5, 12, 0.58);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    @media (min-width: 720px) { .modal-bg { align-items: center; } }
+    .modal-sheet {
+      width: 100%; max-width: 760px; max-height: 90dvh; overflow-y: auto;
+      padding: 20px; border-radius: 26px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      animation: fadeIn 0.2s ease;
+    }
+    .code-pre {
+      background: rgba(0,0,0,0.38); border: 1px solid var(--sep); border-radius: 14px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      overflow-x: auto; white-space: pre; max-height: 260px; color: #e2e8f0; margin: 8px 0 0;
+    }
+    .toast {
+      position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      z-index: 200; padding: 10px 18px; border-radius: 999px;
+      background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px); color: var(--text);
+      font-size: 13px; font-weight: 600; box-shadow: var(--glass-shadow);
+      max-width: 92vw; text-align: center; animation: fadeIn 0.18s ease;
+    }
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.06) 75%);
+      background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 8px; display: inline-block;
+    }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; margin: 6px 0; }
+    .avatar-sm { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.35); }
+    .avatar-lg { width: 52px; height: 52px; border-radius: 16px; object-fit: cover; border: 1px solid rgba(255,255,255,0.32); }
+    .confidence-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 5px; }
+    .confidence-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--ai-a), var(--ai-b)); transition: width 0.3s ease; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <div class="layout">
+    <!-- Desktop Liquid Glass Sidebar -->
+    <aside class="sidebar glass">
+      <div class="brand">
+        <div class="brand-logo">CS2</div>
+        <div>
+          <div style="font-weight:800; font-size:15px; letter-spacing:-0.3px;">Market Tracker</div>
+          <div style="font-size:10.5px; color:var(--text-2);">Liquid Glass · Gemini AI</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav"></nav>
+
+      <div style="border-top:1px solid var(--sep); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <div id="sidebarSteamSlot"></div>
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-2); padding:0 4px;">
+          <span><span class="dot" id="sideDbDot"></span> БД</span>
+          <span><span class="dot" id="sideAiDot"></span> Gemini</span>
+          <span><span class="dot" id="sideSteamDot"></span> Steam</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main style="min-width:0;">
+      <header class="top-bar glass">
+        <div style="min-width:0;">
+          <h1 class="top-title" id="headerTitle">Dashboard</h1>
+          <div class="top-sub">
+            <span><span class="dot" id="connDot"></span> <span id="connText">Очікування</span></span>
+            <span class="badge badge-ai" style="padding:1px 6px; font-size:9.5px;">AI Forecast by Gemini</span>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+          <div id="headerSteamSlot"></div>
+          <button class="lg-btn lg-btn-icon" id="quickRefreshBtn" title="Оновити активний предмет">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button class="lg-btn lg-btn-icon" id="themeToggleBtn" title="Змінити тему">
+            <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="tab-view">
+        <div id="dashBannerSlot"></div>
+        <div class="kpi-grid" id="dashKpis"></div>
+
+        <div class="dash-grid">
+          <!-- Left: Pinned Widget (Variant 2 + Inventory Qty) -->
+          <div class="glass card">
+            <div class="card-head">
+              <h2 class="card-title">Закріплений віджет</h2>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <div class="seg">
+                  <button id="wSizeSmall" onclick="setWidgetSize('small')">2×2</button>
+                  <button id="wSizeMedium" onclick="setWidgetSize('medium')">4×2</button>
+                </div>
+                <button class="lg-btn lg-btn-xs" onclick="openScriptableModal()">iOS Scriptable</button>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <select id="widgetItemSelect" class="select" style="font-size:13px; padding:8px 11px;" onchange="selectActiveItem(this.value)"></select>
+              <button class="lg-btn lg-btn-sm" onclick="refreshActiveItem(true)">↻</button>
+            </div>
+
+            <div class="ios-widget-stage">
+              <div id="iosWidgetCard" class="ios-widget"></div>
+            </div>
+
+            <div id="widgetEmptyQuick" class="hidden" style="margin-top:12px;">
+              <div style="font-size:12px; color:var(--text-2); margin-bottom:8px;">Додайте реальний предмет CS2 (жодних тестових цін):</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;" id="quickAddBtns"></div>
+            </div>
+
+            <div id="widgetQuickActions" class="hidden" style="display:flex; gap:7px; flex-wrap:wrap; margin-top:12px;">
+              <button class="lg-btn lg-btn-sm lg-btn-accent" onclick="openItemDetail(state.activeHashName)">Деталі предмета</button>
+              <button class="lg-btn lg-btn-sm lg-btn-ai" onclick="runAiForecast(state.activeHashName, false); switchTab('ai');">AI Forecast</button>
+              <button class="lg-btn lg-btn-sm" onclick="openImportModal('item')">Імпорт JSON</button>
+              <a id="dashSteamLink" href="#" target="_blank" rel="noopener" class="lg-btn lg-btn-sm">Steam ↗</a>
+            </div>
+          </div>
+
+          <!-- Right: Quick AI Forecast Summary -->
+          <div class="glass card">
+            <div class="card-head">
+              <h2 class="card-title">AI Forecast by Gemini</h2>
+              <button class="lg-btn lg-btn-xs lg-btn-ai" onclick="switchTab('ai')">Відкрити AI</button>
+            </div>
+            <div id="dashAiBox"></div>
+          </div>
+        </div>
+
+        <!-- Main Interactive Chart -->
+        <div class="glass card">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="card-title" id="mainChartTitle">Інтерактивний графік</h2>
+              <div id="mainChartSub" style="font-size:12px; color:var(--text-2); margin-top:3px;"></div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label class="check-row" style="margin:0;">
+                <input type="checkbox" id="toggleAiLine" onchange="setShowAiLine(this.checked)" />
+                <span>Лінія AI-прогнозу</span>
+              </label>
+              <div class="seg" id="dashPeriodSeg"></div>
+            </div>
+          </div>
+
+          <div id="compareChipsBar" class="pills" style="margin-bottom:6px;"></div>
+
+          <div class="chart-wrap" id="mainChartWrap">
+            <canvas id="mainChart"></canvas>
+            <div id="mainChartTip" class="chart-tip hidden tabular"></div>
+            <div id="mainChartEmpty" class="chart-empty hidden"></div>
+          </div>
+
+          <div class="chart-legend" id="mainChartLegend"></div>
+          <div class="stats-grid tabular" id="mainChartStats"></div>
+        </div>
+
+        <!-- Featured Watchlist -->
+        <div class="glass card">
+          <div class="card-head">
+            <h2 class="card-title">Вибрані предмети</h2>
+            <button class="lg-btn lg-btn-xs" onclick="switchTab('watchlist')">Усі →</button>
+          </div>
+          <div id="dashWatchlistPreview"></div>
+        </div>
+      </section>
+
+      <!-- 2. MARKET -->
+      <section id="tab-market" class="tab-view hidden">
+        <div class="glass card">
+          <form style="display:flex; gap:8px; flex-wrap:wrap;" onsubmit="handleMarketSearch(event)">
+            <input id="marketSearchInput" class="input" style="flex:1; min-width:200px;" type="search" placeholder="Пошук CS2 (напр. AK-47, AWP, Revolution Case, Karambit)..." />
+            <select id="marketSortSelect" class="select" style="width:190px;" onchange="renderMarketResults()">
+              <option value="popular">Популярність (Steam)</option>
+              <option value="gain24h">Зростання 24H ↓</option>
+              <option value="loss24h">Падіння 24H ↑</option>
+              <option value="priceDesc">Ціна ↓</option>
+              <option value="priceAsc">Ціна ↑</option>
+              <option value="listings">Активні лоти ↓</option>
+            </select>
+            <button class="lg-btn lg-btn-accent" type="submit" id="marketSearchBtn">Шукати</button>
+          </form>
+          <div class="pills" style="margin-top:10px;" id="marketCats"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;" id="marketPresets"></div>
+        </div>
+
+        <div id="marketCompareCard" class="glass card hidden">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <h2 class="card-title">Порівняння предметів (%)</h2>
+            <button class="lg-btn lg-btn-xs lg-btn-red" onclick="clearCompare()">Очистити</button>
+          </div>
+          <div class="pills" id="marketCompareChips" style="margin-bottom:6px;"></div>
+          <div class="chart-wrap compact" id="marketCompareWrap">
+            <canvas id="marketCompareChart"></canvas>
+            <div id="marketCompareTip" class="chart-tip hidden tabular"></div>
+            <div id="marketCompareEmpty" class="chart-empty hidden"></div>
+          </div>
+        </div>
+
+        <div id="marketErrBox"></div>
+
+        <div class="glass card">
+          <div class="card-head">
+            <h2 class="card-title">Результати Steam Community Market (<span id="marketCount" class="tabular">0</span>)</h2>
+            <button class="lg-btn lg-btn-xs" onclick="addManualPrompt()">+ За назвою</button>
+          </div>
+          <div id="marketResultsBox">
+            <div style="padding:20px 8px; text-align:center; color:var(--text-2); font-size:13px;">
+              Введіть запит або натисніть пресет вище, щоб завантажити реальні ціни зі Steam.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PORTFOLIO (Steam Inventory) -->
+      <section id="tab-portfolio" class="tab-view hidden">
+        <div id="portfolioAuthGate"></div>
+        <div id="portfolioContent" class="hidden">
+          <div class="glass card" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img id="pfAvatar" class="avatar-lg" alt="" />
+              <div>
+                <div id="pfName" style="font-size:16px; font-weight:700;"></div>
+                <div id="pfSteamId" class="tabular" style="font-size:11.5px; color:var(--text-2);"></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button class="lg-btn lg-btn-sm lg-btn-accent" id="pfSyncBtn" onclick="loadInventory(false)">Оновити інвентар</button>
+              <button class="lg-btn lg-btn-sm" id="pfPriceBtn" onclick="enrichInventoryPrices()">Оновити ціни</button>
+              <button class="lg-btn lg-btn-sm lg-btn-red" onclick="disconnectSteam()">Відключити</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="pfKpis"></div>
+          <div id="pfErrorBox"></div>
+
+          <div class="glass card">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <input id="pfFilterInput" class="input" style="flex:1; min-width:180px;" placeholder="Фільтр інвентарю..." oninput="renderInventoryList()" />
+              <select id="pfSortSelect" class="select" style="width:190px;" onchange="renderInventoryList()">
+                <option value="totalDesc">Загальна вартість ↓</option>
+                <option value="unitDesc">Ціна за шт. ↓</option>
+                <option value="qtyDesc">Кількість ↓</option>
+                <option value="nameAsc">Назва А–Я</option>
+              </select>
+            </div>
+            <div id="pfItemsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. AI FORECAST -->
+      <section id="tab-ai" class="tab-view hidden">
+        <div class="glass card">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="card-title">AI Forecast by Gemini</h2>
+              <div style="font-size:12px; color:var(--text-2); margin-top:3px;">Серверний аналіз реальної історії цін, тренду, волатильності та обсягу продажів</div>
+            </div>
+            <span class="badge badge-ai" id="aiModelBadge">gemini-3.8-flash</span>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="aiItemSelect" class="select" style="flex:1; min-width:210px;" onchange="selectAiItem(this.value)"></select>
+            <button class="lg-btn lg-btn-ai" id="aiRunBtn" onclick="runAiForecast(aiSelectedHash, true)">Прогнозувати</button>
+            <button class="lg-btn lg-btn-sm" onclick="fetchSteamHistoryForItem(aiSelectedHash)">Завантажити історію Steam</button>
+          </div>
+        </div>
+
+        <div id="aiResultSlot"></div>
+      </section>
+
+      <!-- 5. WATCHLIST -->
+      <section id="tab-watchlist" class="tab-view hidden">
+        <div class="glass card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:16px; font-weight:700;">Watchlist (<span id="wlCount" class="tabular">0</span>)</div>
+            <div id="wlQueueStatus" style="font-size:12px; color:var(--text-2); margin-top:2px;">Збережено локально · автосинхронізація при вході Steam та БД</div>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button class="lg-btn lg-btn-sm lg-btn-accent" id="wlRefreshAllBtn" onclick="refreshAllWatchlist()">Оновити всі</button>
+            <button class="lg-btn lg-btn-sm" onclick="addManualPrompt()">+ Додати</button>
+            <button class="lg-btn lg-btn-sm" onclick="exportCacheJSON()">Експорт</button>
+          </div>
+        </div>
+
+        <div class="glass card" style="padding:8px 16px;">
+          <div id="wlList"></div>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS -->
+      <section id="tab-settings" class="tab-view hidden">
+        <div class="glass card">
+          <h2 class="card-title" style="margin-bottom:10px;">Оформлення та валюта</h2>
+          <div class="setting-row">
+            <div><div style="font-weight:600; font-size:14px;">Тема оформлення</div><div style="font-size:11.5px; color:var(--text-2);">Темна тема Liquid Glass (основна) або світла</div></div>
+            <div class="seg">
+              <button id="themeDarkBtn" onclick="setTheme('dark')">Темна</button>
+              <button id="themeLightBtn" onclick="setTheme('light')">Світла</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><div style="font-weight:600; font-size:14px;">Валюта Steam</div><div style="font-size:11.5px; color:var(--text-2);">Використовується для цін, віджета та AI-аналізу</div></div>
+            <select id="currencySelect" class="select" style="width:130px;" onchange="setCurrency(Number(this.value))">
+              <option value="1">USD ($)</option>
+              <option value="3">EUR (€)</option>
+              <option value="18">UAH (₴)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div style="font-weight:600; font-size:14px;">Режим ціни</div><div style="font-size:11.5px; color:var(--text-2);">Покупець (ринок) чи нетто продавця (−15% комісія Steam)</div></div>
+            <select id="priceModeSelect" class="select" style="width:155px;" onchange="setPriceMode(this.value)">
+              <option value="buyer">Ціна покупця</option>
+              <option value="seller">Нетто продавця</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><div style="font-weight:600; font-size:14px;">Автооновлення</div><div id="autoRefreshCountdown" style="font-size:11.5px; color:var(--text-2);">Вимкнено</div></div>
+            <select id="autoRefreshSelect" class="select" style="width:130px;" onchange="setAutoRefresh(Number(this.value))">
+              <option value="0">Вимкнено</option>
+              <option value="60">1 хв</option>
+              <option value="300">5 хв</option>
+              <option value="900">15 хв</option>
+              <option value="1800">30 хв</option>
+            </select>
+          </div>
+          <div id="autoRefreshWarn" class="banner banner-warn hidden" style="margin-top:8px; margin-bottom:0;">⚠ Інтервал 1 хв може викликати блокування Steam (HTTP 429). Рекомендовано 5–15 хв.</div>
+        </div>
+
+        <div class="glass card">
+          <div class="card-head">
+            <h2 class="card-title">Підключення Steam OpenID</h2>
+            <button class="lg-btn lg-btn-xs" onclick="checkServerStatus()">Перевірити сервер</button>
+          </div>
+          <div id="settingsSteamBox"></div>
+        </div>
+
+        <div class="glass card">
+          <h2 class="card-title" style="margin-bottom:10px;">Діагностика серверної частини</h2>
+          <div id="serverDiagBox" style="font-size:13px; color:var(--text-2);">Перевірка /api/status...</div>
+        </div>
+
+        <div class="glass card">
+          <h2 class="card-title" style="margin-bottom:10px;">Джерело Steam API (режим проксі)</h2>
+          <div class="seg" style="margin-bottom:8px;">
+            <button id="proxyModeVercel" onclick="setProxyMode('vercel')">Vercel API</button>
+            <button id="proxyModeCustom" onclick="setProxyMode('custom')">Власний</button>
+            <button id="proxyModeDirect" onclick="setProxyMode('direct')">Прямий</button>
+            <button id="proxyModePublic" onclick="setProxyMode('public')">Публічний</button>
+          </div>
+          <div id="proxyCustomWrap" class="hidden" style="margin-bottom:8px;">
+            <input id="customProxyInput" class="input" placeholder="https://cs2-steam-proxy.yourname.workers.dev" oninput="saveCustomProxy(this.value)" />
+          </div>
+          <div id="proxyWarnBox" class="banner" style="margin-bottom:10px;"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="lg-btn lg-btn-sm lg-btn-accent" onclick="testConnection()">Тест з’єднання Steam</button>
+            <button class="lg-btn lg-btn-sm" onclick="openWorkerModal()">Cloudflare Worker</button>
+            <button class="lg-btn lg-btn-sm" onclick="openScriptableModal()">Скрипт для iOS (Scriptable)</button>
+          </div>
+          <div id="connTestResult" style="font-size:12px; margin-top:8px;"></div>
+        </div>
+
+        <div class="glass card">
+          <h2 class="card-title" style="margin-bottom:10px;">Локальний кеш історії</h2>
+          <div class="setting-row"><div>Збережено точок</div><strong id="cachePointsCount" class="tabular">0</strong></div>
+          <div class="setting-row"><div>Розмір кешу</div><strong id="cacheSizeKB" class="tabular">0 КБ</strong></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            <button class="lg-btn lg-btn-sm" onclick="exportCacheJSON()">Експорт JSON</button>
+            <button class="lg-btn lg-btn-sm" onclick="openImportModal('cache')">Імпорт JSON</button>
+            <button class="lg-btn lg-btn-sm lg-btn-red" onclick="clearCache()">Очистити історію</button>
+          </div>
+        </div>
+
+        <div class="glass card" style="font-size:12px; color:var(--text-2); line-height:1.5;">
+          <strong style="color:var(--text);">UI-референси Apple Liquid Glass (MIT License):</strong>
+          концепції оптичної рамки, градієнтного скла та м’яких відблисків адаптовано з нуля за принципами відкритих MIT-проєктів <code>DevBehindYou/LiquidLens</code> та <code>iFarouqDev/iFarouqCSS</code>.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Liquid Glass Floating Dock -->
+  <nav class="bottom-dock glass" id="mobileDock"></nav>
+
+  <div id="modalRoot" class="hidden"></div>
+  <div id="toastRoot"></div>
+
+  <script>
+    /* ================================================================
+       STATE & COMPATIBLE MIGRATION FROM v1 (cs2_market_widget_state_v1)
+       ================================================================ */
+    const STORAGE_KEY_V1 = 'cs2_market_widget_state_v1';
+    const STORAGE_KEY = 'cs2_market_widget_state_v2';
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', short: 'Головна', icon: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/>' },
+      { id: 'market', label: 'Market', short: 'Market', icon: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+      { id: 'portfolio', label: 'Portfolio', short: 'Інвентар', icon: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>' },
+      { id: 'ai', label: 'AI Forecast', short: 'AI', icon: '<path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.4 5.7 20.8 8 13.6 2 9.2h7.6z"/>' },
+      { id: 'watchlist', label: 'Watchlist', short: 'Обране', icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+      { id: 'settings', label: 'Settings', short: 'Опції', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    const CURRENCIES = { 1: { code: 'USD', symbol: '$', label: 'USD ($)' }, 3: { code: 'EUR', symbol: '€', label: 'EUR (€)' }, 18: { code: 'UAH', symbol: '₴', label: 'UAH (₴)' } };
+    const PERIODS = [
+      { id: '24h', label: '24H', days: 1, ms: 24 * 3600 * 1000 },
+      { id: '7d', label: '7D', days: 7, ms: 7 * 24 * 3600 * 1000 },
+      { id: '30d', label: '30D', days: 30, ms: 30 * 24 * 3600 * 1000 },
+      { id: '3m', label: '3M', days: 90, ms: 90 * 24 * 3600 * 1000 },
+      { id: '6m', label: '6M', days: 180, ms: 180 * 24 * 3600 * 1000 },
+      { id: '1y', label: '1Y', days: 365, ms: 365 * 24 * 3600 * 1000 },
+      { id: 'all', label: 'ALL', days: 3650, ms: Infinity }
+    ];
+    const SEARCH_CATS = ['Усі', 'Скіни', 'Ножі', 'Рукавички', 'Наклейки', 'Кейси', 'Інше'];
+    const SEARCH_PRESETS = ['Revolution Case', 'AK-47', 'AWP', 'Karambit', 'Gloves', 'Sticker', 'Case'];
+    const QUICK_SUGGESTIONS = ['Revolution Case', 'AK-47 | Redline (Field-Tested)', 'AWP | Asiimov (Field-Tested)', 'Kilowatt Case', 'Recoil Case'];
+    const COMPARE_COLORS = ['#38bdf8', '#a78bfa', '#30d158', '#ff9f0a', '#f472b6'];
+
+    const DEFAULT_STATE = {
+      theme: 'dark',
+      currency: 1,
+      priceMode: 'buyer',
+      period: '30d',
+      widgetSize: 'medium',
+      proxyMode: 'vercel',
+      customProxyUrl: '',
+      autoRefreshSec: 0,
+      showAiLine: true,
+      favorites: [],
+      activeHashName: null,
+      compareList: [],
+      aiForecasts: {}
+    };
+
+    let state = loadState();
+    let activeTab = 'dashboard';
+    let serverStatus = { loaded: false, geminiConfigured: false, dbConfigured: false, dbConnected: false, sessionConfigured: false, steamApiKeyConfigured: false, geminiModel: 'gemini-3.8-flash', authenticated: false, user: null };
+    let inventoryState = { loaded: false, loading: false, error: null, errorCode: null, items: [], totalAssets: 0, uniqueItems: 0, pricedUnique: 0, totalValueCents: 0, fetchedAt: null };
+    let lastMarketResults = [];
+    let marketChangesMap = {};
+    let marketCat = 'Усі';
+    let aiSelectedHash = state.activeHashName || '';
+    let aiLoading = false;
+    let aiError = null;
+    let isRefreshingAll = false;
+    let autoRefreshTimer = null;
+    let autoRefreshRemain = 0;
+    let scOpts = { previewSize: 'medium', includeCache: true, cookie: '' };
+    const chartCache = {};
+
+    function loadState() {
+      try {
+        const v2 = localStorage.getItem(STORAGE_KEY);
+        if (v2) return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(v2) };
+        const v1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (v1) {
+          const old = JSON.parse(v1);
+          return { ...structuredClone(DEFAULT_STATE), ...old, theme: old.theme || 'dark' };
+        }
+      } catch (e) {}
+      return structuredClone(DEFAULT_STATE);
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { showToast('Переповнено локальний кеш'); }
+    }
+
+    /* ================================================================
+       EXACT STEAM FEE MATH (5% Steam + 10% CS2, min 1 cent)
+       ================================================================ */
+    function sellerToBuyerCents(s) {
+      s = Math.max(1, Math.round(s));
+      const steamFee = Math.max(1, Math.floor(s * 0.05));
+      const gameFee = Math.max(1, Math.floor(s * 0.10));
+      return { buyerCents: s + steamFee + gameFee, steamFee, gameFee, sellerCents: s };
+    }
+    function buyerToSellerBreakdown(buyerCents) {
+      if (buyerCents == null || !isFinite(buyerCents) || buyerCents <= 0) return null;
+      const target = Math.round(buyerCents);
+      let s = Math.max(1, Math.floor(target / 1.15));
+      let best = sellerToBuyerCents(s);
+      while (best.buyerCents > target && s > 1) { s--; best = sellerToBuyerCents(s); }
+      while (best.buyerCents < target) { const n = sellerToBuyerCents(s + 1); if (n.buyerCents > target) break; s++; best = n; }
+      return { buyerCents: target, sellerCents: best.sellerCents, steamFee: best.steamFee, gameFee: best.gameFee + Math.max(0, target - best.buyerCents) };
+    }
+    function displayCents(raw) {
+      if (raw == null || !isFinite(raw)) return null;
+      if (state.priceMode === 'seller') { const b = buyerToSellerBreakdown(raw); return b ? b.sellerCents : null; }
+      return Math.round(raw);
+    }
+    function formatMoney(cents, curId = state.currency) {
+      if (cents == null || !isFinite(cents)) return '—';
+      const abs = Math.abs(cents) / 100;
+      if (curId === 1) return '$' + abs.toFixed(2);
+      const val = abs.toFixed(2).replace('.', ',');
+      return curId === 3 ? `${val} €` : `${val} ₴`;
+    }
+    function formatSignedMoney(cents, curId = state.currency) {
+      if (cents == null || !isFinite(cents)) return '—';
+      if (cents === 0) return formatMoney(0, curId);
+      return `${cents > 0 ? '+' : '−'}${formatMoney(Math.abs(cents), curId)}`;
+    }
+    function formatSignedPct(pct) {
+      if (pct == null || !isFinite(pct)) return '—';
+      if (Math.abs(pct) < 0.005) return '0.0%';
+      return `${pct > 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%`;
+    }
+    function parseSteamPriceToCents(str) {
+      if (!str || typeof str !== 'string') return null;
+      let s = str.replace(/,--/g, '.00').replace(/[^\d.,]/g, '').trim();
+      if (!s) return null;
+      const ld = s.lastIndexOf('.'), lc = s.lastIndexOf(',');
+      if (ld > -1 && lc > -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      else if (lc > -1) s = (s.length - lc - 1) <= 2 ? s.replace(',', '.') : s.replace(/,/g, '');
+      const n = parseFloat(s);
+      return isFinite(n) && n > 0 ? Math.round(n * 100) : null;
+    }
+    function detectCategory(hashName, typeStr = '') {
+      const s = `${hashName} ${typeStr}`.toLowerCase();
+      if (hashName.includes('★') && (s.includes('gloves') || s.includes('wraps'))) return 'Рукавички';
+      if (hashName.includes('★') || s.includes('knife') || s.includes('karambit') || s.includes('bayonet') || s.includes('butterfly')) return 'Ножі';
+      if (s.includes('sticker')) return 'Наклейки';
+      if (s.includes('case') || s.includes('capsule') || s.includes('container')) return 'Кейси';
+      if (hashName.includes('|')) return 'Скіни';
+      return 'Інше';
+    }
+    function thumbHtml(item) {
+      if (item && item.iconUrl) {
+        const src = `https://community.akamai.steamstatic.com/economy/image/${item.iconUrl}/128fx128f`;
+        return `<img src="${src}" alt="" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://community.cloudflare.steamstatic.com/economy/image/${escapeAttr(item.iconUrl)}/128fx128f';}else{this.remove();}" />`;
+      }
+      return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.65"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>`;
+    }
+
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m])); }
+    function escapeAttr(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '"'); }
+
+    /* ================================================================
+       DATA HELPERS (FAVORITES + INVENTORY LINKAGE)
+       ================================================================ */
+    function getOwnedQty(hashName) {
+      const inv = inventoryState.items.find(i => i.hashName === hashName);
+      return inv ? inv.quantity : 0;
+    }
+    function findItem(hashName) {
+      return state.favorites.find(f => f.hashName === hashName)
+        || inventoryState.items.find(i => i.hashName === hashName)
+        || lastMarketResults.find(r => r.hashName === hashName)
+        || null;
+    }
+    function getItemOrCreate(hashName, meta = {}) {
+      let it = state.favorites.find(f => f.hashName === hashName);
+      if (!it) {
+        it = {
+          hashName,
+          iconUrl: meta.iconUrl || '',
+          category: meta.category || detectCategory(hashName),
+          latestPriceCents: meta.latestPriceCents || null,
+          latestCurrency: state.currency,
+          latestVolume: meta.volume || null,
+          updatedAt: meta.latestPriceCents ? Date.now() : null,
+          error: null,
+          loading: false,
+          history: meta.latestPriceCents ? [{ t: Date.now(), p: meta.latestPriceCents }] : []
+        };
+        state.favorites.unshift(it);
+      } else if (meta.iconUrl && !it.iconUrl) {
+        it.iconUrl = meta.iconUrl;
+      }
+      return it;
+    }
+    function mergeHistory(existing, incoming) {
+      const m = new Map();
+      (existing || []).forEach(p => { if (p && isFinite(p.t) && isFinite(p.p) && p.p > 0) m.set(p.t, p); });
+      (incoming || []).forEach(p => { if (p && isFinite(p.t) && isFinite(p.p) && p.p > 0) m.set(p.t, p); });
+      return Array.from(m.values()).sort((a, b) => a.t - b.t);
+    }
+    function getPeriodPoints(item, periodId = state.period) {
+      if (!item || !Array.isArray(item.history) || !item.history.length) return [];
+      const sorted = [...item.history].sort((a, b) => a.t - b.t);
+      const pObj = PERIODS.find(p => p.id === periodId) || PERIODS[2];
+      if (pObj.ms === Infinity) return sorted;
+      const cutoff = Date.now() - pObj.ms;
+      const filt = sorted.filter(p => p.t >= cutoff);
+      return filt.length ? filt : sorted.slice(-1);
+    }
+    function windowChange(item, msWindow) {
+      if (!item || !Array.isArray(item.history) || item.history.length < 2) return null;
+      const sorted = [...item.history].sort((a, b) => a.t - b.t);
+      const lastTs = sorted[sorted.length - 1].t;
+      if (lastTs - sorted[0].t < msWindow * 0.45) return null;
+      const cutoff = lastTs - msWindow;
+      let base = sorted[0];
+      for (const pt of sorted) { if (pt.t <= cutoff) base = pt; else break; }
+      const cur = item.latestPriceCents || sorted[sorted.length - 1].p;
+      if (!base.p) return null;
+      return { pct: ((cur - base.p) / base.p) * 100, diff: cur - base.p };
+    }
+    function calcStats(item, periodId = state.period) {
+      const pts = getPeriodPoints(item, periodId);
+      const rawCur = item ? (item.latestPriceCents != null ? item.latestPriceCents : item.unitPriceCents) : null;
+      const cur = rawCur != null ? displayCents(rawCur) : null;
+      if (!pts.length) return { pts: [], current: cur, start: null, diff: null, pct: null, min: cur, max: cur, avg: cur, volPct: null };
+      const mapped = pts.map(p => ({ ...p, dp: displayCents(p.p) }));
+      const vals = mapped.map(p => p.dp);
+      const start = mapped[0].dp;
+      const current = cur != null ? cur : mapped[mapped.length - 1].dp;
+      const min = Math.min(...vals), max = Math.max(...vals);
+      const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+      const diff = mapped.length >= 2 && start > 0 ? current - start : null;
+      const pct = diff != null ? (diff / start) * 100 : null;
+      let volPct = null;
+      if (vals.length >= 3) {
+        const rets = [];
+        for (let i = 1; i < vals.length; i++) if (vals[i - 1] > 0) rets.push((vals[i] - vals[i - 1]) / vals[i - 1]);
+        const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
+        volPct = Math.sqrt(rets.reduce((a, r) => a + (r - mean) ** 2, 0) / Math.max(1, rets.length - 1)) * 100;
+      }
+      return { pts: mapped, current, start, diff, pct, min, max, avg, volPct };
+    }
+
+    /* ================================================================
+       NETWORK: STATUS, STEAM API, INVENTORY, AI FORECAST, HISTORY
+       ================================================================ */
+    function setConn(cls, msg) {
+      document.getElementById('connDot').className = 'dot ' + cls;
+      document.getElementById('connText').textContent = msg;
+    }
+
+    function buildProxyUrl(type, params) {
+      const mode = state.proxyMode;
+      const custom = (state.customProxyUrl || '').trim().replace(/\/+$/, '');
+      if (mode === 'vercel') return `/api/steam?${new URLSearchParams({ type, ...params }).toString()}`;
+      if (mode === 'custom') {
+        if (!custom) throw new Error('Вкажіть URL Cloudflare Worker у Settings.');
+        return `${custom}/${type}?${new URLSearchParams(params).toString()}`;
+      }
+      let target = '';
+      if (type === 'search') target = `https://steamcommunity.com/market/search/render/?appid=730&norender=1&count=${params.count || 25}&sort_column=${params.sortColumn || 'popular'}&sort_dir=${params.sortDir || 'desc'}&query=${encodeURIComponent(params.query)}`;
+      else if (type === 'price') target = `https://steamcommunity.com/market/priceoverview/?appid=730¤cy=${params.currency}&market_hash_name=${encodeURIComponent(params.hashName)}`;
+      else if (type === 'history') target = `https://steamcommunity.com/market/listings/730/${encodeURIComponent(params.hashName)}`;
+      return mode === 'public' ? `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}` : target;
+    }
+
+    async function fetchSteam(type, params) {
+      const url = buildProxyUrl(type, params);
+      const r = await fetch(url, { signal: AbortSignal.timeout(14000) });
+      if (r.status === 404 && state.proxyMode === 'vercel') throw new Error('HTTP 404: /api/steam не знайдено. Задеплойте проєкт на Vercel із папкою api/.');
+      if (r.status === 429) throw new Error('HTTP 429: Steam обмежив запити. Зачекайте кілька хвилин.');
+      if (r.status === 403) throw new Error('HTTP 403: Доступ заборонено Steam.');
+      if (!r.ok) throw new Error(`HTTP ${r.status} від Steam / проксі.`);
+      return r.text();
+    }
+
+    async function checkServerStatus() {
+      try {
+        const r = await fetch('/api/status', { signal: AbortSignal.timeout(7000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        serverStatus = { loaded: true, ...d };
+        if (d.geminiModel) document.getElementById('aiModelBadge').textContent = d.geminiModel;
+        if (d.authenticated) {
+          syncWatchlistFromServer();
+          if (!inventoryState.loaded && !inventoryState.loading) loadInventory(false);
+        }
+      } catch {
+        serverStatus = { ...serverStatus, loaded: false };
+      }
+      renderAll();
+    }
+
+    async function syncWatchlistFromServer() {
+      if (!serverStatus.authenticated || !serverStatus.dbConnected) return;
+      try {
+        const r = await fetch('/api/watchlist');
+        const d = await r.json();
+        if (d.synced && Array.isArray(d.items) && d.items.length) {
+          let changed = false;
+          d.items.forEach(it => {
+            if (!state.favorites.some(f => f.hashName === it.market_hash_name)) {
+              state.favorites.push({
+                hashName: it.market_hash_name, iconUrl: it.icon_url || '', category: it.category || detectCategory(it.market_hash_name),
+                latestPriceCents: null, latestCurrency: state.currency, latestVolume: null, updatedAt: null, error: null, loading: false, history: []
+              });
+              changed = true;
+            }
+          });
+          if (changed) { saveState(); renderAll(); }
+        }
+      } catch {}
+    }
+
+    async function pushWatchlistToServer() {
+      if (!serverStatus.authenticated || !serverStatus.dbConnected) return;
+      fetch('/api/watchlist', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: state.favorites.map(f => ({ hashName: f.hashName, iconUrl: f.iconUrl, category: f.category })) })
+      }).catch(() => {});
+    }
+
+    async function fetchAndUpdateItem(hashName, toast = false) {
+      if (!hashName) return;
+      const item = getItemOrCreate(hashName);
+      item.loading = true; item.error = null;
+      setConn('load', `Оновлення ${hashName.slice(0, 18)}...`);
+      renderAll();
+      try {
+        const raw = await fetchSteam('price', { hashName, currency: state.currency });
+        const d = JSON.parse(raw);
+        if (!d || d.success === false) throw new Error('Steam не надав ціну.');
+        const cents = parseSteamPriceToCents(d.lowest_price || d.median_price);
+        if (!cents) throw new Error('Відсутня ціна lowest_price / median_price.');
+        const now = Date.now();
+        item.latestPriceCents = cents;
+        item.latestCurrency = state.currency;
+        item.latestVolume = d.volume ? parseInt(String(d.volume).replace(/\D/g, ''), 10) : null;
+        item.updatedAt = now;
+        item.history = mergeHistory(item.history, [{ t: now, p: cents, v: item.latestVolume }]);
+        // Update linked inventory unit price & total value automatically!
+        const inv = inventoryState.items.find(i => i.hashName === hashName);
+        if (inv) {
+          inv.unitPriceCents = cents;
+          inv.totalValueCents = cents * inv.quantity;
+          inv.priceUpdatedAt = now;
+          recalcInventoryTotals();
+        }
+        setConn('ok', 'Steam API: оновлено');
+        if (toast) showToast(`${hashName}: ${formatMoney(displayCents(cents))}`);
+      } catch (e) {
+        item.error = e.message;
+        setConn('err', 'Помилка Steam');
+        if (toast) showToast(e.message);
+      } finally {
+        item.loading = false;
+        saveState();
+        renderAll();
+      }
+    }
+
+    async function fetchSteamHistoryForItem(hashName) {
+      if (!hashName) { showToast('Оберіть предмет'); return; }
+      setConn('load', 'Завантаження історії Steam...');
+      try {
+        const raw = await fetchSteam('history', { hashName });
+        const d = JSON.parse(raw);
+        let pts = [];
+        if (Array.isArray(d.points) && d.points.length) pts = d.points;
+        else if (Array.isArray(d.prices)) {
+          pts = d.prices.map(r => ({ t: Date.parse(r[0]), p: Math.round(Number(r[1]) * 100), v: r[2] != null ? parseInt(String(r[2]).replace(/\D/g, ''), 10) : null }))
+            .filter(p => isFinite(p.t) && isFinite(p.p) && p.p > 0);
+        }
+        if (!pts.length) { showToast('Steam не повернув line1 (можна імпортувати JSON)'); setConn('err', 'Немає історії'); return; }
+        const item = getItemOrCreate(hashName);
+        item.history = mergeHistory(item.history, pts);
+        const last = item.history[item.history.length - 1];
+        if (!item.latestPriceCents && last) { item.latestPriceCents = last.p; item.updatedAt = last.t; }
+        saveState();
+        setConn('ok', `Завантажено ${pts.length} т.`);
+        showToast(`Отримано ${pts.length} реальних точок`);
+        renderAll();
+      } catch (e) {
+        setConn('err', 'Помилка історії');
+        showToast(e.message);
+      }
+    }
+
+    function connectSteam() {
+      if (!serverStatus.loaded) {
+        showToast('Задеплойте проєкт на Vercel, щоб активувати Steam OpenID');
+        return;
+      }
+      if (!serverStatus.sessionConfigured) {
+        showToast('Додайте SESSION_SECRET у змінні середовища Vercel');
+        switchTab('settings');
+        return;
+      }
+      window.location.href = '/api/steam-auth?action=login';
+    }
+
+    async function disconnectSteam() {
+      try { await fetch('/api/steam-auth?action=logout'); } catch {}
+      serverStatus.authenticated = false;
+      serverStatus.user = null;
+      inventoryState = { loaded: false, loading: false, error: null, errorCode: null, items: [], totalAssets: 0, uniqueItems: 0, pricedUnique: 0, totalValueCents: 0, fetchedAt: null };
+      renderAll();
+      showToast('Steam відключено');
+    }
+
+    function recalcInventoryTotals() {
+      inventoryState.totalValueCents = inventoryState.items.reduce((s, i) => s + (i.unitPriceCents ? i.unitPriceCents * i.quantity : 0), 0);
+      inventoryState.pricedUnique = inventoryState.items.filter(i => i.unitPriceCents != null).length;
+    }
+
+    async function loadInventory(enrichLive = false) {
+      if (!serverStatus.authenticated) return;
+      inventoryState.loading = true; inventoryState.error = null; inventoryState.errorCode = null;
+      renderPortfolio();
+      try {
+        const r = await fetch(`/api/inventory?currency=${state.currency}&enrichPrices=${enrichLive ? '1' : '0'}`);
+        const d = await r.json();
+        if (!r.ok || !d.success) {
+          inventoryState.error = d.message || 'Не вдалося завантажити інвентар.';
+          inventoryState.errorCode = d.error || 'ERROR';
+          inventoryState.loaded = true;
+        } else {
+          // Merge with already known local prices
+          const items = (d.items || []).map(it => {
+            const fav = state.favorites.find(f => f.hashName === it.hashName);
+            const unit = it.unitPriceCents != null ? it.unitPriceCents : (fav && fav.latestPriceCents ? fav.latestPriceCents : null);
+            return { ...it, unitPriceCents: unit, totalValueCents: unit != null ? unit * it.quantity : null };
+          });
+          inventoryState = { ...d, loaded: true, loading: false, error: null, errorCode: null, items };
+          recalcInventoryTotals();
+        }
+      } catch (e) {
+        inventoryState.error = 'Помилка запиту до /api/inventory.';
+        inventoryState.errorCode = 'NETWORK';
+      } finally {
+        inventoryState.loading = false;
+        renderAll();
+      }
+    }
+
+    async function enrichInventoryPrices() {
+      if (!inventoryState.items.length) return;
+      const btn = document.getElementById('pfPriceBtn');
+      btn.disabled = true;
+      const targets = inventoryState.items.filter(i => i.marketable).slice(0, 12);
+      for (let i = 0; i < targets.length; i++) {
+        const t = targets[i];
+        btn.textContent = `Ціни ${i + 1}/${targets.length}...`;
+        await fetchAndUpdateItem(t.hashName, false);
+        if (i < targets.length - 1) await new Promise(r => setTimeout(r, 950));
+      }
+      btn.disabled = false;
+      btn.textContent = 'Оновити ціни';
+      showToast('Ціни інвентарю оновлено');
+    }
+
+    async function runAiForecast(hashName, force = false) {
+      if (!hashName) { showToast('Оберіть предмет'); return; }
+      aiSelectedHash = hashName;
+      aiLoading = true; aiError = null;
+      renderAiTab(); renderDashboardAi();
+      try {
+        const item = findItem(hashName);
+        const historyPoints = item && Array.isArray(item.history) ? item.history.slice(-300) : [];
+        const r = await fetch('/api/ai-forecast', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hashName, currency: state.currency, force, historyPoints })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.success) throw new Error(d.message || `HTTP ${r.status}`);
+        state.aiForecasts[hashName] = d;
+        saveState();
+        if (d.insufficientData) showToast('Недостатньо історії для прогнозу Gemini');
+        else showToast('AI Forecast by Gemini готовий');
+      } catch (e) {
+        aiError = e.message || 'Не вдалося звернутися до /api/ai-forecast.';
+      } finally {
+        aiLoading = false;
+        renderAll();
+      }
+    }
+
+    /* ================================================================
+       CANVAS CHARTS (SINGLE + AI DASHED + MULTI-ITEM COMPARE)
+       ================================================================ */
+    function renderSparkSvg(pts, w = 84, h = 30, colorOverride = null) {
+      if (!pts || pts.length < 2) {
+        return `<svg viewBox="0 0 ${w} ${h}" class="mini-spark" preserveAspectRatio="none"><line x1="2" y1="${h/2}" x2="${w-2}" y2="${h/2}" stroke="rgba(255,255,255,0.22)" stroke-width="1.3" stroke-dasharray="3 3"/></svg>`;
+      }
+      const vals = pts.map(p => typeof p === 'number' ? p : (p.dp != null ? p.dp : p.p));
+      const min = Math.min(...vals), max = Math.max(...vals), range = max - min || 1;
+      const coords = vals.map((v, i) => `${(2 + (i / (vals.length - 1)) * (w - 4)).toFixed(1)},${(h - 3 - ((v - min) / range) * (h - 6)).toFixed(1)}`);
+      const up = vals[vals.length - 1] >= vals[0];
+      const col = colorOverride || (up ? '#30d158' : '#ff453a');
+      return `<svg viewBox="0 0 ${w} ${h}" class="mini-spark" preserveAspectRatio="none"><polyline points="${coords.join(' ')}" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function drawRichChart(canvasId, wrapId, tipId, emptyId, opts) {
+      const canvas = document.getElementById(canvasId);
+      const wrap = document.getElementById(wrapId);
+      const tip = document.getElementById(tipId);
+      const empty = document.getElementById(emptyId);
+      if (!canvas || !wrap) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth || 340, h = wrap.clientHeight || 240;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const textMuted = getComputedStyle(document.documentElement).getPropertyValue('--text-2').trim();
+      const sepColor = getComputedStyle(document.documentElement).getPropertyValue('--sep').trim();
+
+      // Multi-item normalized % comparison mode
+      if (opts.compareSeries && opts.compareSeries.length >= 2) {
+        const valid = opts.compareSeries.filter(s => s.pts.length >= 2);
+        if (valid.length < 1) {
+          empty.classList.remove('hidden'); tip.classList.add('hidden');
+          empty.innerHTML = '<div>Недостатньо реальних точок (мінімум 2) для порівняння.</div>';
+          return;
+        }
+        empty.classList.add('hidden');
+        const allNorm = [];
+        valid.forEach(s => {
+          const base = s.pts[0].dp || 1;
+          s.norm = s.pts.map(p => ({ t: p.t, pct: ((p.dp - base) / base) * 100, raw: p.dp }));
+          s.norm.forEach(n => allNorm.push(n.pct));
+        });
+        const minV = Math.min(...allNorm, 0), maxV = Math.max(...allNorm, 0), range = (maxV - minV) || 1;
+        const tMin = Math.min(...valid.map(s => s.norm[0].t)), tMax = Math.max(...valid.map(s => s.norm[s.norm.length - 1].t)), tRange = (tMax - tMin) || 1;
+        const padL = 44, padR = 12, padT = 18, padB = 26;
+
+        ctx.strokeStyle = sepColor; ctx.lineWidth = 0.8; ctx.font = '10px -apple-system, sans-serif'; ctx.fillStyle = textMuted;
+        for (let i = 0; i <= 3; i++) {
+          const y = padT + (i / 3) * (h - padT - padB);
+          const v = maxV - (i / 3) * range;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.textAlign = 'right'; ctx.fillText(`${v >= 0 ? '+' : ''}${v.toFixed(1)}%`, padL - 6, y + 3);
+        }
+        valid.forEach((s, idx) => {
+          ctx.beginPath();
+          s.norm.forEach((pt, i) => {
+            const x = padL + ((pt.t - tMin) / tRange) * (w - padL - padR);
+            const y = padT + (1 - (pt.pct - minV) / range) * (h - padT - padB);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = COMPARE_COLORS[idx % COMPARE_COLORS.length];
+          ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
+        });
+        chartCache[canvasId] = { mode: 'compare', series: valid, padL, padR, padT, padB, tMin, tMax, tRange, minV, maxV, range, w, h };
+        return;
+      }
+
+      // Single-item mode (History solid + Current marker + Gemini Forecast dashed!)
+      const pts = (opts.pts || []).filter(p => p && isFinite(p.dp));
+      if (pts.length < 2) {
+        empty.classList.remove('hidden'); tip.classList.add('hidden');
+        empty.innerHTML = `<div style="font-weight:700;color:var(--text);">Недостатньо реальних точок (${pts.length})</div>
+          <div style="max-width:340px;">Для графіка потрібно щонайменше 2 точки ціни. Оновлюйте ціну або завантажте історію Steam.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            ${opts.hashName ? `<button class="lg-btn lg-btn-sm lg-btn-accent" onclick="fetchSteamHistoryForItem('${escapeAttr(opts.hashName)}')">Завантажити зі Steam</button>` : ''}
+            <button class="lg-btn lg-btn-sm" onclick="openImportModal('item')">Імпорт JSON</button>
+          </div>`;
+        chartCache[canvasId] = null;
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const fc = opts.showForecast && opts.forecast && !opts.forecast.insufficientData ? opts.forecast : null;
+      const curPt = pts[pts.length - 1];
+      const forecastPts = fc ? [
+        { t: curPt.t, dp: curPt.dp, low: curPt.dp, high: curPt.dp, label: 'Зараз' },
+        { t: fc.forecast24h.targetTs, dp: fc.forecast24h.price * 100, low: fc.forecast24h.rangeLow * 100, high: fc.forecast24h.rangeHigh * 100, label: '+24H (Gemini)' },
+        { t: fc.forecast7d.targetTs, dp: fc.forecast7d.price * 100, low: fc.forecast7d.rangeLow * 100, high: fc.forecast7d.rangeHigh * 100, label: '+7D (Gemini)' },
+        { t: fc.forecast30d.targetTs, dp: fc.forecast30d.price * 100, low: fc.forecast30d.rangeLow * 100, high: fc.forecast30d.rangeHigh * 100, label: '+30D (Gemini)' }
+      ] : [];
+
+      const allVals = pts.map(p => p.dp);
+      forecastPts.forEach(p => { allVals.push(p.dp, p.low, p.high); });
+      const minV = Math.min(...allVals), maxV = Math.max(...allVals), range = (maxV - minV) || 1;
+      const tMin = pts[0].t, tMax = forecastPts.length ? forecastPts[forecastPts.length - 1].t : curPt.t, tRange = (tMax - tMin) || 1;
+      const padL = 54, padR = 14, padT = 18, padB = 26;
+      const mapX = t => padL + ((t - tMin) / tRange) * (w - padL - padR);
+      const mapY = v => padT + (1 - (v - minV) / range) * (h - padT - padB);
+
+      // Grid & min/max labels
+      ctx.strokeStyle = sepColor; ctx.lineWidth = 0.8; ctx.font = '10px -apple-system, sans-serif'; ctx.fillStyle = textMuted;
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (i / 3) * (h - padT - padB);
+        const v = maxV - (i / 3) * range;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.fillText(formatMoney(v), padL - 7, y + 3);
+      }
+
+      const isUp = curPt.dp >= pts[0].dp;
+      const lineCol = isUp ? '#30d158' : '#ff453a';
+      const coords = pts.map(p => ({ x: mapX(p.t), y: mapY(p.dp), pt: p, isForecast: false }));
+
+      // History Area Fill
+      const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+      grad.addColorStop(0, isUp ? 'rgba(48,209,88,0.26)' : 'rgba(255,69,58,0.26)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, h - padB);
+      coords.forEach(c => ctx.lineTo(c.x, c.y));
+      ctx.lineTo(coords[coords.length - 1].x, h - padB);
+      ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+      // History Solid Line
+      ctx.beginPath();
+      coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2.3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+
+      // Forecast Confidence Band & Dashed Line
+      let fcCoords = [];
+      if (forecastPts.length >= 2) {
+        fcCoords = forecastPts.map(p => ({ x: mapX(p.t), y: mapY(p.dp), yL: mapY(p.low), yH: mapY(p.high), pt: p, isForecast: true }));
+        ctx.beginPath();
+        fcCoords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.yH) : ctx.lineTo(c.x, c.yH));
+        for (let i = fcCoords.length - 1; i >= 0; i--) ctx.lineTo(fcCoords[i].x, fcCoords[i].yL);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(124,140,255,0.16)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.setLineDash([6, 5]);
+        fcCoords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+        ctx.strokeStyle = '#8b9bff'; ctx.lineWidth = 2.3; ctx.stroke();
+        ctx.setLineDash([]);
+
+        fcCoords.slice(1).forEach(c => {
+          ctx.beginPath(); ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#8b9bff'; ctx.fill();
+          ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+        });
+      }
+
+      // Current Price Divider & Glowing Dot
+      const last = coords[coords.length - 1];
+      ctx.beginPath(); ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(100,210,255,0.55)'; ctx.lineWidth = 1;
+      ctx.moveTo(last.x, padT); ctx.lineTo(last.x, h - padB); ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.beginPath(); ctx.arc(last.x, last.y, 7, 0, Math.PI * 2); ctx.fillStyle = 'rgba(100,210,255,0.28)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(last.x, last.y, 4, 0, Math.PI * 2); ctx.fillStyle = '#64d2ff'; ctx.fill();
+      ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff'; ctx.stroke();
+
+      // Date Axis Labels
+      ctx.fillStyle = textMuted; ctx.font = '10px -apple-system, sans-serif';
+      ctx.textAlign = 'left'; ctx.fillText(new Date(tMin).toLocaleDateString('uk-UA', { day: '2-digit', month: 'short' }), padL, h - 7);
+      ctx.textAlign = 'right'; ctx.fillText(new Date(tMax).toLocaleDateString('uk-UA', { day: '2-digit', month: 'short' }), w - padR, h - 7);
+
+      const allInteractive = [...coords, ...fcCoords.slice(1)];
+      chartCache[canvasId] = { mode: 'single', pts: allInteractive, opts, padT, padB, h, w };
+
+      if (opts.hoverIdx != null && allInteractive[opts.hoverIdx]) {
+        const c = allInteractive[opts.hoverIdx];
+        ctx.beginPath(); ctx.setLineDash([3, 3]); ctx.strokeStyle = textMuted; ctx.lineWidth = 1;
+        ctx.moveTo(c.x, padT); ctx.lineTo(c.x, h - padB); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = c.isForecast ? '#8b9bff' : lineCol; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        const dt = new Date(c.pt.t).toLocaleString('uk-UA', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        tip.innerHTML = c.isForecast
+          ? `<span class="badge badge-ai">${escapeHtml(c.pt.label)}</span> <strong>${formatMoney(c.pt.dp)}</strong><br/><span style="color:var(--text-2);">Діапазон: ${formatMoney(c.pt.low)} – ${formatMoney(c.pt.high)}</span>`
+          : `<strong>${formatMoney(c.pt.dp)}</strong> • ${dt}${c.pt.v != null ? `<br/><span style="color:var(--text-2);">Обсяг: ${c.pt.v}</span>` : ''}`;
+        tip.classList.remove('hidden');
+      } else {
+        tip.classList.add('hidden');
+      }
+    }
+
+    function bindChartHover(canvasId, wrapId, tipId, emptyId) {
+      const wrap = document.getElementById(wrapId);
+      if (!wrap || wrap.dataset.bound) return;
+      wrap.dataset.bound = '1';
+      const move = (clientX) => {
+        const c = chartCache[canvasId];
+        if (!c) return;
+        const rect = wrap.getBoundingClientRect();
+        const x = clientX - rect.left;
+        if (c.mode === 'single' && c.pts.length) {
+          let best = 0, dist = Infinity;
+          c.pts.forEach((p, i) => { const d = Math.abs(p.x - x); if (d < dist) { dist = d; best = i; } });
+          drawRichChart(canvasId, wrapId, tipId, emptyId, { ...c.opts, hoverIdx: best });
+        } else if (c.mode === 'compare') {
+          const t = c.tMin + Math.max(0, Math.min(1, (x - c.padL) / (c.w - c.padL - c.padR))) * c.tRange;
+          const lines = c.series.map((s, idx) => {
+            let near = s.norm[0];
+            s.norm.forEach(p => { if (Math.abs(p.t - t) < Math.abs(near.t - t)) near = p; });
+            return `<span style="color:${COMPARE_COLORS[idx % COMPARE_COLORS.length]};">●</span> ${escapeHtml(s.hashName.slice(0, 20))}: <strong>${near.pct >= 0 ? '+' : ''}${near.pct.toFixed(1)}%</strong>`;
+          });
+          const tip = document.getElementById(tipId);
+          tip.innerHTML = lines.join('<br/>'); tip.classList.remove('hidden');
+        }
+      };
+      wrap.addEventListener('pointermove', e => move(e.clientX));
+      wrap.addEventListener('pointerdown', e => move(e.clientX));
+      wrap.addEventListener('pointerleave', () => {
+        const c = chartCache[canvasId];
+        if (c && c.mode === 'single') drawRichChart(canvasId, wrapId, tipId, emptyId, { ...c.opts, hoverIdx: null });
+        else document.getElementById(tipId).classList.add('hidden');
+      });
+    }
+
+    /* ================================================================
+       RENDERERS
+       ================================================================ */
+    function renderAll() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      renderNav();
+      renderSteamButtons();
+      renderDashboard();
+      renderMarketResults();
+      renderPortfolio();
+      renderAiTab();
+      renderWatchlist();
+      renderSettings();
+    }
+
+    function renderNav() {
+      document.getElementById('sidebarNav').innerHTML = NAV_ITEMS.map(n =>
+        `<button class="nav-item ${activeTab === n.id ? 'active' : ''}" onclick="switchTab('${n.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${n.icon}</svg>
+          <span>${n.label}</span>
+        </button>`
+      ).join('');
+
+      document.getElementById('mobileDock').innerHTML = NAV_ITEMS.map(n =>
+        `<button class="dock-btn ${activeTab === n.id ? 'active' : ''}" onclick="switchTab('${n.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${n.icon}</svg>
+          <span>${n.short}</span>
+        </button>`
+      ).join('');
+
+      const t = NAV_ITEMS.find(n => n.id === activeTab);
+      document.getElementById('headerTitle').textContent = t ? t.label : 'CS2 Market';
+
+      document.getElementById('sideDbDot').className = 'dot ' + (serverStatus.dbConnected ? 'ok' : (serverStatus.dbConfigured ? 'load' : ''));
+      document.getElementById('sideAiDot').className = 'dot ' + (serverStatus.geminiConfigured ? 'ok' : '');
+      document.getElementById('sideSteamDot').className = 'dot ' + (serverStatus.authenticated ? 'ok' : '');
+
+      document.getElementById('themeIcon').innerHTML = state.theme === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>';
+    }
+
+    function renderSteamButtons() {
+      const btn = `<button class="lg-btn lg-btn-sm lg-btn-steam" onclick="connectSteam()">Connect Steam</button>`;
+      if (serverStatus.authenticated && serverStatus.user) {
+        const u = serverStatus.user;
+        document.getElementById('headerSteamSlot').innerHTML = `<button class="lg-btn lg-btn-sm" onclick="switchTab('portfolio')" style="padding:4px 10px 4px 4px;">${u.avatar ? `<img src="${escapeAttr(u.avatar)}" class="avatar-sm" />` : ''}<span style="max-width:90px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.personaName)}</span></button>`;
+        document.getElementById('sidebarSteamSlot').innerHTML = `<button class="lg-btn lg-btn-sm" style="width:100%;justify-content:flex-start;" onclick="switchTab('portfolio')">${u.avatar ? `<img src="${escapeAttr(u.avatar)}" class="avatar-sm" />` : ''}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.personaName)}</span></button>`;
+      } else {
+        document.getElementById('headerSteamSlot').innerHTML = btn;
+        document.getElementById('sidebarSteamSlot').innerHTML = `<button class="lg-btn lg-btn-sm lg-btn-steam" style="width:100%;" onclick="connectSteam()">Connect Steam</button>`;
+      }
+    }
+
+    function getActiveItem() {
+      return state.activeHashName ? findItem(state.activeHashName) : null;
+    }
+
+    function renderDashboard() {
+      const banner = document.getElementById('dashBannerSlot');
+      if (!serverStatus.loaded) {
+        banner.innerHTML = `<div class="banner banner-warn">ℹ️ Серверні API (<code>/api/*</code>) ще не активні. Задеплойте репозиторій на Vercel та задайте змінні <code>GEMINI_API_KEY</code>, <code>DATABASE_URL</code> і <code>SESSION_SECRET</code> для Steam OpenID, БД та Gemini AI.</div>`;
+      } else banner.innerHTML = '';
+
+      const item = getActiveItem();
+      const qty = item ? getOwnedQty(item.hashName) : 0;
+      const st = calcStats(item);
+      const unitCents = st.current;
+      const totalStackCents = unitCents != null ? unitCents * Math.max(1, qty || 1) : null;
+      const isUp = st.diff != null && st.diff > 0, isDown = st.diff != null && st.diff < 0;
+
+      document.getElementById('dashKpis').innerHTML = `
+        <div class="glass kpi-card"><div class="kpi-label">Вартість інвентарю</div><div class="kpi-val tabular">${serverStatus.authenticated && inventoryState.pricedUnique ? formatMoney(displayCents(inventoryState.totalValueCents)) : '—'}</div><div class="kpi-sub">${serverStatus.authenticated ? `${inventoryState.totalAssets} предметів (${inventoryState.pricedUnique} з ціною)` : 'Підключіть Steam'}</div></div>
+        <div class="glass kpi-card"><div class="kpi-label">Предметів у віджеті</div><div class="kpi-val tabular">${item ? (qty > 0 ? `x${qty}` : '1') : '0'}</div><div class="kpi-sub">${item ? escapeHtml(item.hashName.slice(0, 22)) : 'Не вибрано'}</div></div>
+        <div class="glass kpi-card"><div class="kpi-label">Динаміка (${state.period.toUpperCase()})</div><div class="kpi-val tabular ${isUp ? 'up' : (isDown ? 'down' : '')}">${st.pct != null ? formatSignedPct(st.pct) : '—'}</div><div class="kpi-sub">${st.diff != null ? formatSignedMoney(st.diff) : 'Потрібно ≥ 2 т.'}</div></div>
+        <div class="glass kpi-card"><div class="kpi-label">Watchlist / Прогнози</div><div class="kpi-val tabular">${state.favorites.length} / ${Object.values(state.aiForecasts).filter(f => f && !f.insufficientData).length}</div><div class="kpi-sub">Предметів · Gemini</div></div>
+      `;
+
+      // Picker combining Inventory & Watchlist
+      const allPickerNames = [...new Set([...inventoryState.items.map(i => i.hashName), ...state.favorites.map(f => f.hashName)])];
+      const sel = document.getElementById('widgetItemSelect');
+      if (!allPickerNames.length) {
+        sel.innerHTML = '<option value="">Немає предметів</option>'; sel.disabled = true;
+      } else {
+        sel.disabled = false;
+        sel.innerHTML = allPickerNames.map(hn => {
+          const q = getOwnedQty(hn);
+          return `<option value="${escapeAttr(hn)}" ${hn === state.activeHashName ? 'selected' : ''}>${escapeHtml(hn)}${q ? ` (x${q})` : ''}</option>`;
+        }).join('');
+      }
+
+      document.getElementById('wSizeSmall').classList.toggle('active', state.widgetSize === 'small');
+      document.getElementById('wSizeMedium').classList.toggle('active', state.widgetSize === 'medium');
+      const wCard = document.getElementById('iosWidgetCard');
+      wCard.className = `ios-widget size-${state.widgetSize}`;
+
+      if (!item) {
+        wCard.innerHTML = `<div style="text-align:center;padding:24px 8px;color:rgba(235,238,248,0.7);font-size:13px;">Оберіть предмет із Watchlist або власного Steam-інвентарю</div>`;
+        document.getElementById('widgetEmptyQuick').classList.remove('hidden');
+        document.getElementById('widgetQuickActions').classList.add('hidden');
+        document.getElementById('quickAddBtns').innerHTML = QUICK_SUGGESTIONS.map(n => `<button class="lg-btn lg-btn-xs" onclick="pinToWidget('${escapeAttr(n)}', true)">+ ${escapeHtml(n)}</button>`).join('');
+      } else {
+        document.getElementById('widgetEmptyQuick').classList.add('hidden');
+        document.getElementById('widgetQuickActions').classList.remove('hidden');
+        document.getElementById('dashSteamLink').href = `https://steamcommunity.com/market/listings/730/${encodeURIComponent(item.hashName)}`;
+
+        const mult = qty > 1 ? qty : 1;
+        const deltaTotal = st.diff != null ? st.diff * mult : null;
+        const badgeCls = isUp ? 'up' : (isDown ? 'down' : '');
+        const badgeTxt = st.pct != null ? `${formatSignedPct(st.pct)} (${formatSignedMoney(deltaTotal)})` : (item.error ? 'Помилка' : '1 точка');
+
+        // Variant 2 layout (Icon + CS2 Market/name left | Price + full delta pill right)
+        wCard.innerHTML = `
+          <div class="w-header-v2">
+            <div class="w-icon">${thumbHtml(item)}</div>
+            <div style="min-width:0;">
+              <div style="font-size:10px;color:rgba(235,238,248,0.65);display:flex;align-items:center;gap:5px;">
+                <span>CS2 Market</span>
+                ${qty > 0 ? `<span class="badge badge-qty" style="padding:0 5px;font-size:9.5px;">x${qty}</span>` : ''}
+              </div>
+              <div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.hashName)}</div>
+              ${qty > 1 && unitCents != null ? `<div style="font-size:10px;color:rgba(235,238,248,0.62);" class="tabular">1 шт: ${formatMoney(unitCents)}</div>` : ''}
+            </div>
+            <div class="w-right-v2 tabular">
+              <div class="w-price-v2">${item.loading ? '<span class="skeleton" style="width:68px;height:20px;"></span>' : (totalStackCents != null ? formatMoney(totalStackCents) : '—')}</div>
+              <div class="w-delta-pill ${badgeCls}">${badgeTxt}</div>
+            </div>
+          </div>
+          ${renderSparkSvg(st.pts, 320, 48, isUp ? '#30d158' : (isDown ? '#ff453a' : '#64d2ff')).replace('class="mini-spark"', 'class="w-spark"')}
+          <div class="w-foot tabular">
+            <span>${st.min != null && st.pts.length >= 2 ? `мін ${formatMoney(st.min * mult)} · макс ${formatMoney(st.max * mult)}` : 'накопичення історії…'}</span>
+            <span>${state.period.toUpperCase()} · ${st.pts.length} т. · ${item.updatedAt ? new Date(item.updatedAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}) : '—'}</span>
+          </div>`;
+      }
+
+      renderDashboardAi();
+
+      // Main chart + period toggle + compare chips
+      document.getElementById('dashPeriodSeg').innerHTML = PERIODS.map(p => `<button class="${state.period === p.id ? 'active' : ''}" onclick="setPeriod('${p.id}')">${p.label}</button>`).join('');
+      document.getElementById('toggleAiLine').checked = state.showAiLine;
+
+      const compChips = document.getElementById('compareChipsBar');
+      if (state.compareList.length) {
+        compChips.innerHTML = `<span style="font-size:11px;color:var(--text-2);align-self:center;">Порівняння:</span>` + state.compareList.map((hn, idx) =>
+          `<button class="chip active" onclick="toggleCompare('${escapeAttr(hn)}')"><span style="color:${COMPARE_COLORS[idx % COMPARE_COLORS.length]};">●</span> ${escapeHtml(hn.slice(0, 22))} ✕</button>`
+        ).join('');
+      } else compChips.innerHTML = '';
+
+      if (state.compareList.length >= 2) {
+        document.getElementById('mainChartTitle').textContent = 'Порівняння предметів (%)';
+        document.getElementById('mainChartSub').textContent = `Відносна зміна за ${state.period.toUpperCase()}`;
+        const series = state.compareList.map(hn => {
+          const it = findItem(hn);
+          return { hashName: hn, pts: calcStats(it).pts };
+        });
+        drawRichChart('mainChart', 'mainChartWrap', 'mainChartTip', 'mainChartEmpty', { compareSeries: series });
+        document.getElementById('mainChartLegend').innerHTML = series.map((s, idx) => `<span class="leg-item"><span class="leg-line" style="background:${COMPARE_COLORS[idx % COMPARE_COLORS.length]};"></span>${escapeHtml(s.hashName)}</span>`).join('');
+        document.getElementById('mainChartStats').innerHTML = '';
+      } else {
+        document.getElementById('mainChartTitle').textContent = item ? item.hashName : 'Інтерактивний графік';
+        document.getElementById('mainChartSub').textContent = item ? `Період ${state.period.toUpperCase()} · ${state.priceMode === 'seller' ? 'Нетто (−15%)' : 'Ціна покупця'}` : '';
+        const fc = item ? state.aiForecasts[item.hashName] : null;
+        drawRichChart('mainChart', 'mainChartWrap', 'mainChartTip', 'mainChartEmpty', {
+          pts: st.pts, forecast: fc, showForecast: state.showAiLine, hashName: item ? item.hashName : null
+        });
+        document.getElementById('mainChartLegend').innerHTML = `
+          <span class="leg-item"><span class="leg-line" style="background:${isDown ? '#ff453a' : '#30d158'};"></span>Історична ціна</span>
+          <span class="leg-item"><span style="width:9px;height:9px;border-radius:50%;background:#64d2ff;display:inline-block;"></span>Поточна ціна</span>
+          <span class="leg-item"><span class="leg-dash"></span>Прогноз Gemini (AI Forecast by Gemini)</span>`;
+        document.getElementById('mainChartStats').innerHTML = `
+          <div class="stat-tile"><div class="stat-lbl">Початок</div><div class="stat-v">${st.start != null ? formatMoney(st.start) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Середня</div><div class="stat-v">${st.avg != null ? formatMoney(st.avg) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Мінімум</div><div class="stat-v">${st.min != null ? formatMoney(st.min) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Максимум</div><div class="stat-v">${st.max != null ? formatMoney(st.max) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Волатильність</div><div class="stat-v">${st.volPct != null ? st.volPct.toFixed(2) + '%' : '—'}</div></div>`;
+      }
+
+      // Preview Watchlist
+      const wlPrev = document.getElementById('dashWatchlistPreview');
+      if (!state.favorites.length) {
+        wlPrev.innerHTML = `<div style="font-size:13px;color:var(--text-2);text-align:center;padding:12px;">Список відстеження порожній. Перейдіть у <b>Market</b> або натисніть швидке додавання вище.</div>`;
+      } else {
+        wlPrev.innerHTML = state.favorites.slice(0, 5).map(f => itemRowHtml(f, true)).join('');
+      }
+    }
+
+    function renderDashboardAi() {
+      const box = document.getElementById('dashAiBox');
+      const item = getActiveItem();
+      if (!item) {
+        box.innerHTML = `<div style="color:var(--text-2);font-size:13px;padding:16px 0;">Оберіть предмет у віджеті, щоб запустити AI-прогноз Gemini.</div>`;
+        return;
+      }
+      if (aiLoading && aiSelectedHash === item.hashName) {
+        box.innerHTML = `<div style="padding:18px 0;color:var(--text-2);font-size:13px;">Gemini аналізує реальну історію ${escapeHtml(item.hashName)}...</div>`;
+        return;
+      }
+      const fc = state.aiForecasts[item.hashName];
+      if (!fc) {
+        box.innerHTML = `
+          <div class="banner banner-ai">
+            <strong>${escapeHtml(item.hashName)}</strong><br/>
+            Накопичено точок: <strong>${(item.history || []).length}</strong>. Gemini проаналізує тренд, волатильність і обсяг продажів без вигаданих даних.
+          </div>
+          <button class="lg-btn lg-btn-ai" style="width:100%;" onclick="runAiForecast('${escapeAttr(item.hashName)}', false)">Згенерувати AI Forecast by Gemini</button>`;
+        return;
+      }
+      if (fc.insufficientData) {
+        box.innerHTML = `<div class="banner banner-warn">${escapeHtml(fc.message)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="lg-btn lg-btn-sm lg-btn-accent" onclick="fetchSteamHistoryForItem('${escapeAttr(item.hashName)}')">Завантажити історію</button>
+            <button class="lg-btn lg-btn-sm" onclick="openImportModal('item')">Імпорт JSON</button>
+          </div>`;
+        return;
+      }
+      const row = (lbl, f) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--sep);" class="tabular">
+        <span style="font-weight:600;font-size:13px;">${lbl}</span>
+        <span><strong>${formatMoney(f.price * 100)}</strong> <span class="${f.changePct >= 0 ? 'up' : 'down'}" style="font-size:12px;font-weight:700;">(${formatSignedPct(f.changePct)})</span></span>
+      </div>`;
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="badge badge-ai">Впевненість: ${translateConf(fc.confidence)} (${fc.confidenceScore}%)</span>
+          <span class="badge">${translateDir(fc.direction)}</span>
+        </div>
+        ${row('24 години', fc.forecast24h)}
+        ${row('7 днів', fc.forecast7d)}
+        ${row('30 днів', fc.forecast30d)}
+        <p style="font-size:12px;color:var(--text-2);line-height:1.45;margin:10px 0;">${escapeHtml(fc.reasoning)}</p>
+        <div style="display:flex;gap:7px;">
+          <button class="lg-btn lg-btn-sm lg-btn-ai" style="flex:1;" onclick="switchTab('ai')">Повний аналіз</button>
+          <button class="lg-btn lg-btn-sm" onclick="runAiForecast('${escapeAttr(item.hashName)}', true)">↻</button>
+        </div>`;
+    }
+
+    function itemRowHtml(f, compact = false) {
+      const q = getOwnedQty(f.hashName);
+      const st = calcStats(f);
+      const c24 = windowChange(f, 24 * 3600 * 1000);
+      const c7 = windowChange(f, 7 * 24 * 3600 * 1000);
+      const c30 = windowChange(f, 30 * 24 * 3600 * 1000);
+      const isPin = state.activeHashName === f.hashName;
+      const isCmp = state.compareList.includes(f.hashName);
+      const fmtDelta = (c) => c ? `<span class="${c.pct >= 0 ? 'up' : 'down'} tabular">${formatSignedPct(c.pct)}</span>` : `<span class="neutral">—</span>`;
+      return `
+        <div class="item-row">
+          <div class="item-thumb" onclick="openItemDetail('${escapeAttr(f.hashName)}')" style="cursor:pointer;">${thumbHtml(f)}</div>
+          <div class="item-main">
+            <div class="item-name" onclick="openItemDetail('${escapeAttr(f.hashName)}')">${escapeHtml(f.hashName)}</div>
+            <div class="item-meta">
+              ${isPin ? `<span class="badge" style="background:rgba(10,132,255,0.28);color:#fff;">У віджеті</span>` : ''}
+              ${q > 0 ? `<span class="badge badge-qty">x${q}</span>` : ''}
+              <span>24H: ${fmtDelta(c24)}</span>
+              ${!compact ? `<span>7D: ${fmtDelta(c7)}</span><span>30D: ${fmtDelta(c30)}</span>` : ''}
+              ${f.latestVolume ? `<span>Обсяг: ${f.latestVolume}</span>` : ''}
+            </div>
+            ${!compact ? `<div class="item-actions">
+              <button class="lg-btn lg-btn-xs ${isPin ? 'lg-btn-accent' : ''}" onclick="pinToWidget('${escapeAttr(f.hashName)}', false)">У віджет</button>
+              <button class="lg-btn lg-btn-xs ${isCmp ? 'lg-btn-green' : ''}" onclick="toggleCompare('${escapeAttr(f.hashName)}')">Порівняти</button>
+              <button class="lg-btn lg-btn-xs lg-btn-ai" onclick="runAiForecast('${escapeAttr(f.hashName)}', false); switchTab('ai');">AI</button>
+              <button class="lg-btn lg-btn-xs" onclick="fetchAndUpdateItem('${escapeAttr(f.hashName)}', true)">↻</button>
+              <button class="lg-btn lg-btn-xs lg-btn-red" onclick="removeFavorite('${escapeAttr(f.hashName)}')">✕</button>
+            </div>` : ''}
+          </div>
+          <div style="display:none;" class="spark-desktop">${renderSparkSvg(st.pts)}</div>
+          <div class="item-price-col tabular">
+            <div style="font-weight:700;font-size:14px;">${st.current != null ? formatMoney(st.current) : '—'}</div>
+            ${q > 1 && st.current != null ? `<div style="font-size:10.5px;color:var(--accent);">Всього: ${formatMoney(st.current * q)}</div>` : `<div style="font-size:11px;">${fmtDelta(c24)}</div>`}
+          </div>
+        </div>`;
+    }
+
+    /* ---------- MARKET ---------- */
+    function initMarketControls() {
+      document.getElementById('marketCats').innerHTML = SEARCH_CATS.map(c => `<button class="chip ${marketCat === c ? 'active' : ''}" onclick="marketCat='${c}';initMarketControls();renderMarketResults();">${c}</button>`).join('');
+      document.getElementById('marketPresets').innerHTML = SEARCH_PRESETS.map(p => `<button class="lg-btn lg-btn-xs" onclick="document.getElementById('marketSearchInput').value='${escapeAttr(p)}';handleMarketSearch();">${escapeHtml(p)}</button>`).join('');
+    }
+    async function handleMarketSearch(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const q = document.getElementById('marketSearchInput').value.trim();
+      if (!q) return;
+      const btn = document.getElementById('marketSearchBtn');
+      const errBox = document.getElementById('marketErrBox');
+      btn.disabled = true; errBox.innerHTML = '';
+      document.getElementById('marketResultsBox').innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-2);font-size:13px;">Запит до Steam Community Market...</div>`;
+      setConn('load', 'Пошук...');
+      try {
+        const raw = await fetchSteam('search', { query: q, count: 25, sortColumn: 'popular', sortDir: 'desc' });
+        const d = JSON.parse(raw);
+        if (!d || d.success === false) throw new Error('Steam не повернув результати пошуку.');
+        marketChangesMap = (d._meta && d._meta.changes) || {};
+        lastMarketResults = (d.results || []).map(r => {
+          const ad = r.asset_description || {};
+          const hn = r.hash_name || ad.market_hash_name || r.name;
+          return {
+            hashName: hn, name: r.name || hn, iconUrl: ad.icon_url || '',
+            category: detectCategory(hn, ad.type || ''), sellListings: r.sell_listings || 0,
+            sellPriceText: r.sell_price_text || '', latestPriceCents: r.sell_price || parseSteamPriceToCents(r.sell_price_text)
+          };
+        });
+        setConn('ok', `Знайдено: ${lastMarketResults.length}`);
+        renderMarketResults();
+      } catch (err) {
+        setConn('err', 'Помилка пошуку');
+        errBox.innerHTML = `<div class="banner banner-err">⚠ ${escapeHtml(err.message)}</div>`;
+        document.getElementById('marketResultsBox').innerHTML = '';
+      } finally { btn.disabled = false; }
+    }
+
+    function renderMarketResults() {
+      const compCard = document.getElementById('marketCompareCard');
+      if (state.compareList.length >= 1) {
+        compCard.classList.remove('hidden');
+        document.getElementById('marketCompareChips').innerHTML = state.compareList.map((hn, i) =>
+          `<button class="chip active" onclick="toggleCompare('${escapeAttr(hn)}')"><span style="color:${COMPARE_COLORS[i % COMPARE_COLORS.length]};">●</span> ${escapeHtml(hn)} ✕</button>`
+        ).join('');
+        const series = state.compareList.map(hn => ({ hashName: hn, pts: calcStats(findItem(hn)).pts }));
+        drawRichChart('marketCompareChart', 'marketCompareWrap', 'marketCompareTip', 'marketCompareEmpty', { compareSeries: series });
+      } else compCard.classList.add('hidden');
+
+      let arr = marketCat === 'Усі' ? [...lastMarketResults] : lastMarketResults.filter(r => r.category === marketCat);
+      const sort = document.getElementById('marketSortSelect').value;
+      const get24 = (hn) => (marketChangesMap[hn] && marketChangesMap[hn].c24h ? marketChangesMap[hn].c24h.pct : (windowChange(state.favorites.find(f => f.hashName === hn), 86400000)?.pct ?? null));
+      if (sort === 'gain24h') arr.sort((a, b) => (get24(b.hashName) ?? -9999) - (get24(a.hashName) ?? -9999));
+      else if (sort === 'loss24h') arr.sort((a, b) => (get24(a.hashName) ?? 9999) - (get24(b.hashName) ?? 9999));
+      else if (sort === 'priceDesc') arr.sort((a, b) => (b.latestPriceCents || 0) - (a.latestPriceCents || 0));
+      else if (sort === 'priceAsc') arr.sort((a, b) => (a.latestPriceCents || 0) - (b.latestPriceCents || 0));
+      else if (sort === 'listings') arr.sort((a, b) => (b.sellListings || 0) - (a.sellListings || 0));
+
+      document.getElementById('marketCount').textContent = String(arr.length);
+      const box = document.getElementById('marketResultsBox');
+      if (!arr.length) return;
+      const fmtC = c => c != null ? `<span class="${c.pct >= 0 ? 'up' : 'down'} tabular">${formatSignedPct(c.pct)}</span>` : `<span class="neutral">—</span>`;
+
+      box.innerHTML = `<div class="table-scroll"><table class="market-tbl">
+        <thead><tr><th>Предмет</th><th>Ціна</th><th>24H</th><th>7D</th><th>30D</th><th>Графік</th><th>Лоти</th><th>Дії</th></tr></thead>
+        <tbody>${arr.map(r => {
+          const fav = state.favorites.find(f => f.hashName === r.hashName);
+          const dbC = marketChangesMap[r.hashName] || {};
+          const c24 = dbC.c24h || (fav ? windowChange(fav, 86400000) : null);
+          const c7 = dbC.c7d || (fav ? windowChange(fav, 7 * 86400000) : null);
+          const c30 = dbC.c30d || (fav ? windowChange(fav, 30 * 86400000) : null);
+          const spark = dbC.spark || (fav ? calcStats(fav).pts : []);
+          const isCmp = state.compareList.includes(r.hashName);
+          return `<tr>
+            <td><div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openItemDetail('${escapeAttr(r.hashName)}')">
+              <div class="item-thumb" style="width:40px;height:40px;">${thumbHtml(r)}</div>
+              <div style="min-width:0;"><div style="font-weight:700;font-size:13px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.name)}</div><div style="font-size:10.5px;color:var(--text-2);">${escapeHtml(r.category)}</div></div>
+            </div></td>
+            <td class="tabular" style="font-weight:700;">${r.latestPriceCents ? formatMoney(displayCents(r.latestPriceCents)) : escapeHtml(r.sellPriceText || '—')}</td>
+            <td>${fmtC(c24)}</td><td>${fmtC(c7)}</td><td>${fmtC(c30)}</td>
+            <td>${renderSparkSvg(spark, 72, 26)}</td>
+            <td class="tabular" style="color:var(--text-2);">${r.sellListings}</td>
+            <td><div style="display:flex;gap:5px;">
+              <button class="lg-btn lg-btn-xs ${fav ? 'lg-btn-green' : 'lg-btn-accent'}" onclick="addMarketFav('${escapeAttr(r.hashName)}')">${fav ? '★' : '+ ★'}</button>
+              <button class="lg-btn lg-btn-xs ${isCmp ? 'lg-btn-green' : ''}" onclick="toggleCompare('${escapeAttr(r.hashName)}')">⇄</button>
+              <button class="lg-btn lg-btn-xs" onclick="pinToWidget('${escapeAttr(r.hashName)}', false)">Віджет</button>
+            </div></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
+
+    /* ---------- PORTFOLIO ---------- */
+    function renderPortfolio() {
+      const gate = document.getElementById('portfolioAuthGate');
+      const content = document.getElementById('portfolioContent');
+      if (!serverStatus.authenticated) {
+        gate.classList.remove('hidden'); content.classList.add('hidden');
+        gate.innerHTML = `<div class="glass card" style="text-align:center;padding:34px 20px;">
+          <div style="font-size:20px;font-weight:800;margin-bottom:8px;">Підключіть Steam-акаунт</div>
+          <p style="font-size:13.5px;color:var(--text-2);max-width:460px;margin:0 auto 18px;line-height:1.5;">
+            Офіційна авторизація <b>Steam OpenID 2.0</b>. Ми <b>ніколи не запитуємо і не зберігаємо пароль Steam</b>. Після входу сайт покаже ваш публічний інвентар CS2, кількість однакових предметів (<code>xN</code>) та дозволить закріпити будь-який предмет у віджеті.
+          </p>
+          <button class="lg-btn lg-btn-steam" style="padding:12px 24px;font-size:15px;" onclick="connectSteam()">Connect Steam</button>
+          ${!serverStatus.loaded ? `<div class="banner banner-warn" style="max-width:480px;margin:16px auto 0;text-align:left;">⚠ Щоб Steam OpenID запрацював, задеплойте проєкт на Vercel та додайте <code>SESSION_SECRET</code> і <code>APP_URL</code> у налаштуваннях проєкту.</div>` : ''}
+        </div>`;
+        return;
+      }
+      gate.classList.add('hidden'); content.classList.remove('hidden');
+      const u = serverStatus.user || {};
+      document.getElementById('pfAvatar').src = u.avatar || '';
+      document.getElementById('pfName').textContent = u.personaName || 'Steam Користувач';
+      document.getElementById('pfSteamId').textContent = `SteamID64: ${u.steamId || ''}`;
+
+      document.getElementById('pfKpis').innerHTML = `
+        <div class="glass kpi-card"><div class="kpi-label">Загальна вартість</div><div class="kpi-val tabular">${formatMoney(displayCents(inventoryState.totalValueCents))}</div><div class="kpi-sub">${state.priceMode === 'seller' ? 'Нетто (−15%)' : 'Ціна покупця'}</div></div>
+        <div class="glass kpi-card"><div class="kpi-label">Всього екземплярів</div><div class="kpi-val tabular">${inventoryState.totalAssets}</div><div class="kpi-sub">CS2 (730/2)</div></div>
+        <div class="glass kpi-card"><div class="kpi-label">Унікальних позицій</div><div class="kpi-val tabular">${inventoryState.uniqueItems}</div><div class="kpi-sub">Згруповано за назвою</div></div>
+        <div class="glass kpi-card"><div class="kpi-label">Оцінено</div><div class="kpi-val tabular">${inventoryState.pricedUnique} / ${inventoryState.uniqueItems}</div><div class="kpi-sub">Оновіть ціни для решти</div></div>`;
+
+      const errBox = document.getElementById('pfErrorBox');
+      if (inventoryState.error) {
+        errBox.innerHTML = `<div class="banner banner-err"><strong>${inventoryState.errorCode === 'INVENTORY_PRIVATE' ? '🔒 Інвентар приватний або недоступний' : '⚠ Помилка Steam'}</strong><br/>${escapeHtml(inventoryState.error)}</div>`;
+      } else errBox.innerHTML = '';
+
+      renderInventoryList();
+    }
+
+    function renderInventoryList() {
+      const box = document.getElementById('pfItemsList');
+      if (inventoryState.loading) { box.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-2);">Завантаження публічного інвентарю CS2 зі Steam...</div>`; return; }
+      if (!inventoryState.items.length) {
+        box.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-2);font-size:13px;">${inventoryState.error ? 'Немає доступних предметів.' : 'Інвентар порожній або ще не оновлювався.'}</div>`;
+        return;
+      }
+      const q = (document.getElementById('pfFilterInput').value || '').toLowerCase().trim();
+      const sort = document.getElementById('pfSortSelect').value;
+      let arr = q ? inventoryState.items.filter(i => i.hashName.toLowerCase().includes(q)) : [...inventoryState.items];
+      if (sort === 'totalDesc') arr.sort((a, b) => (b.totalValueCents || 0) - (a.totalValueCents || 0) || b.quantity - a.quantity);
+      else if (sort === 'unitDesc') arr.sort((a, b) => (b.unitPriceCents || 0) - (a.unitPriceCents || 0));
+      else if (sort === 'qtyDesc') arr.sort((a, b) => b.quantity - a.quantity);
+      else arr.sort((a, b) => a.hashName.localeCompare(b.hashName));
+
+      box.innerHTML = arr.map(it => {
+        const unit = it.unitPriceCents != null ? displayCents(it.unitPriceCents) : null;
+        const tot = unit != null ? unit * it.quantity : null;
+        const isPin = state.activeHashName === it.hashName;
+        return `<div class="item-row">
+          <div class="item-thumb" onclick="openItemDetail('${escapeAttr(it.hashName)}')" style="cursor:pointer;">${thumbHtml(it)}</div>
+          <div class="item-main">
+            <div class="item-name" onclick="openItemDetail('${escapeAttr(it.hashName)}')">${escapeHtml(it.hashName)}</div>
+            <div class="item-meta">
+              <span class="badge badge-qty">x${it.quantity}</span>
+              <span>${escapeHtml(it.category)}</span>
+              ${!it.marketable ? '<span class="badge">Не для маркету</span>' : ''}
+            </div>
+            <div class="item-actions">
+              <button class="lg-btn lg-btn-xs ${isPin ? 'lg-btn-accent' : ''}" onclick="pinInventoryItem('${escapeAttr(it.hashName)}')">${isPin ? 'У віджеті' : 'Закріпити у віджеті'}</button>
+              <button class="lg-btn lg-btn-xs lg-btn-ai" onclick="runAiForecast('${escapeAttr(it.hashName)}', false); switchTab('ai');">AI</button>
+              <button class="lg-btn lg-btn-xs" onclick="addMarketFav('${escapeAttr(it.hashName)}')">★</button>
+            </div>
+          </div>
+          <div class="item-price-col tabular">
+            <div style="font-weight:700;font-size:14px;">${tot != null ? formatMoney(tot) : '—'}</div>
+            <div style="font-size:11px;color:var(--text-2);">${unit != null ? `1 шт: ${formatMoney(unit)}` : 'без ціни'}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    /* ---------- AI FORECAST TAB ---------- */
+    function translateConf(c) { return c === 'high' ? 'Висока' : (c === 'medium' ? 'Середня' : 'Низька'); }
+    function translateDir(d) { return d === 'up' ? '↗ Висхідний' : (d === 'down' ? '↘ Нисхідний' : '→ Боковий'); }
+
+    function renderAiTab() {
+      const names = [...new Set([...state.favorites.map(f => f.hashName), ...inventoryState.items.map(i => i.hashName)])];
+      const sel = document.getElementById('aiItemSelect');
+      if (!aiSelectedHash && names.length) aiSelectedHash = state.activeHashName || names[0];
+      sel.innerHTML = names.length
+        ? names.map(n => `<option value="${escapeAttr(n)}" ${n === aiSelectedHash ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')
+        : '<option value="">Спочатку додайте предмет</option>';
+      document.getElementById('aiRunBtn').disabled = aiLoading || !aiSelectedHash;
+
+      const slot = document.getElementById('aiResultSlot');
+      if (aiLoading) {
+        slot.innerHTML = `<div class="glass card" style="text-align:center;padding:34px;">Gemini аналізує реальну історію цін <b>${escapeHtml(aiSelectedHash)}</b>...</div>`;
+        return;
+      }
+      if (aiError) {
+        slot.innerHTML = `<div class="glass card"><div class="banner banner-err">⚠ ${escapeHtml(aiError)}</div></div>`;
+        return;
+      }
+      const fc = aiSelectedHash ? state.aiForecasts[aiSelectedHash] : null;
+      if (!fc) {
+        slot.innerHTML = `<div class="glass card" style="text-align:center;padding:32px;color:var(--text-2);">Натисніть <b>«Прогнозувати»</b>, щоб сервер надіслав реальну історію цін і статистику в Google Gemini API.</div>`;
+        return;
+      }
+      if (fc.insufficientData) {
+        slot.innerHTML = `<div class="glass card"><div class="banner banner-warn"><strong>Недостатньо історичних даних</strong><br/>${escapeHtml(fc.message)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="lg-btn lg-btn-sm lg-btn-accent" onclick="fetchSteamHistoryForItem('${escapeAttr(aiSelectedHash)}')">Завантажити line1 зі Steam</button>
+            <button class="lg-btn lg-btn-sm" onclick="openImportModal('item')">Імпортувати історію JSON</button>
+          </div></div>`;
+        return;
+      }
+      const hCard = (title, h) => `<div class="horizon-card tabular">
+        <div style="font-size:11px;color:var(--text-2);font-weight:700;text-transform:uppercase;">${title}</div>
+        <div style="font-size:22px;font-weight:800;margin:4px 0;">${formatMoney(h.price * 100)}</div>
+        <span class="badge ${h.changePct >= 0 ? 'badge-up' : 'badge-down'}">${formatSignedPct(h.changePct)}</span>
+        <div style="font-size:11px;color:var(--text-2);margin-top:6px;">Діапазон: ${formatMoney(h.rangeLow * 100)} – ${formatMoney(h.rangeHigh * 100)}</div>
+      </div>`;
+
+      slot.innerHTML = `
+        <div class="glass card">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <div>
+              <div style="font-size:17px;font-weight:800;">${escapeHtml(fc.hashName)}</div>
+              <div style="font-size:11.5px;color:var(--text-2);">Поточна ціна: <b>${formatMoney(fc.currentPriceCents)}</b> • Точок: ${fc.pointCount} • Глибина: ${fc.spanDays} дн.</div>
+            </div>
+            <span class="badge badge-ai">AI Forecast by Gemini</span>
+          </div>
+
+          <div class="ai-horizons">
+            ${hCard('24 години', fc.forecast24h)}
+            ${hCard('7 днів', fc.forecast7d)}
+            ${hCard('30 днів', fc.forecast30d)}
+          </div>
+
+          <div class="stats-grid tabular" style="grid-template-columns:repeat(3,1fr);">
+            <div class="stat-tile"><div class="stat-lbl">Тренд</div><div class="stat-v">${translateDir(fc.direction)}</div></div>
+            <div class="stat-tile"><div class="stat-lbl">Волатильність</div><div class="stat-v">${fc.stepVolatilityPct}% (${translateConf(fc.volatilityLevel)})</div></div>
+            <div class="stat-tile"><div class="stat-lbl">Впевненість</div><div class="stat-v">${translateConf(fc.confidence)} · ${fc.confidenceScore}%</div><div class="confidence-bar"><div class="confidence-fill" style="width:${fc.confidenceScore}%"></div></div></div>
+          </div>
+
+          <div class="chart-wrap" id="aiChartWrap" style="margin-top:14px;">
+            <canvas id="aiChart"></canvas>
+            <div id="aiChartTip" class="chart-tip hidden tabular"></div>
+            <div id="aiChartEmpty" class="chart-empty hidden"></div>
+          </div>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-line" style="background:#30d158;"></span>Історична ціна</span>
+            <span class="leg-item"><span style="width:9px;height:9px;border-radius:50%;background:#64d2ff;display:inline-block;"></span>Поточна ціна</span>
+            <span class="leg-item"><span class="leg-dash"></span>Прогноз Gemini (пунктир + діапазон)</span>
+          </div>
+        </div>
+
+        <div class="glass card">
+          <h3 class="card-title" style="margin-bottom:8px;">Аналіз причин прогнозу</h3>
+          <p style="font-size:13.5px;line-height:1.55;margin:0 0 12px;">${escapeHtml(fc.reasoning)}</p>
+          ${fc.riskFactors && fc.riskFactors.length ? `<div style="font-size:12px;font-weight:700;margin-bottom:5px;">Ризики та обмеження:</div><ul style="margin:0 0 10px;padding-left:18px;font-size:12.5px;color:var(--text-2);line-height:1.5;">${fc.riskFactors.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>` : ''}
+          <div class="banner" style="margin-bottom:0;font-size:11.5px;color:var(--text-2);">ℹ️ ${escapeHtml(fc.dataQualityNote || '')} Модель: <code>${escapeHtml(fc.model || '')}</code> • ${fc.cached ? 'З кешу БД' : 'Свіжий аналіз'} • ${new Date(fc.generatedAt).toLocaleString('uk-UA')}</div>
+        </div>`;
+
+      const item = findItem(fc.hashName);
+      setTimeout(() => {
+        drawRichChart('aiChart', 'aiChartWrap', 'aiChartTip', 'aiChartEmpty', { pts: calcStats(item, 'all').pts, forecast: fc, showForecast: true, hashName: fc.hashName });
+        bindChartHover('aiChart', 'aiChartWrap', 'aiChartTip', 'aiChartEmpty');
+      }, 20);
+    }
+
+    /* ---------- WATCHLIST ---------- */
+    function renderWatchlist() {
+      document.getElementById('wlCount').textContent = String(state.favorites.length);
+      const box = document.getElementById('wlList');
+      box.innerHTML = state.favorites.length
+        ? state.favorites.map(f => itemRowHtml(f, false)).join('')
+        : `<div style="padding:26px 8px;text-align:center;color:var(--text-2);font-size:13px;">Список порожній. Додайте предмети у <b>Market</b> або натисніть «+ Додати».</div>`;
+    }
+
+    async function refreshAllWatchlist() {
+      if (isRefreshingAll || !state.favorites.length) return;
+      isRefreshingAll = true;
+      const btn = document.getElementById('wlRefreshAllBtn');
+      const lbl = document.getElementById('wlQueueStatus');
+      btn.disabled = true;
+      for (let i = 0; i < state.favorites.length; i++) {
+        const it = state.favorites[i];
+        lbl.textContent = `Оновлення ${i + 1} / ${state.favorites.length}: ${it.hashName}`;
+        await fetchAndUpdateItem(it.hashName, false);
+        if (i < state.favorites.length - 1) await new Promise(r => setTimeout(r, 1100));
+      }
+      lbl.textContent = `Оновлено о ${new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}`;
+      btn.disabled = false; isRefreshingAll = false;
+    }
+
+    /* ---------- SETTINGS ---------- */
+    function renderSettings() {
+      document.getElementById('themeDarkBtn').classList.toggle('active', state.theme === 'dark');
+      document.getElementById('themeLightBtn').classList.toggle('active', state.theme === 'light');
+      document.getElementById('currencySelect').value = String(state.currency);
+      document.getElementById('priceModeSelect').value = state.priceMode;
+      document.getElementById('autoRefreshSelect').value = String(state.autoRefreshSec);
+      document.getElementById('autoRefreshWarn').classList.toggle('hidden', state.autoRefreshSec !== 60);
+
+      ['vercel','custom','direct','public'].forEach(m => {
+        document.getElementById('proxyMode' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('active', state.proxyMode === m);
+      });
+      document.getElementById('proxyCustomWrap').classList.toggle('hidden', state.proxyMode !== 'custom');
+      document.getElementById('customProxyInput').value = state.customProxyUrl || '';
+      const pw = document.getElementById('proxyWarnBox');
+      if (state.proxyMode === 'vercel') { pw.className = 'banner banner-ok'; pw.textContent = '✓ /api/steam без CORS, з автозбереженням історії в PostgreSQL.'; }
+      else if (state.proxyMode === 'public') { pw.className = 'banner banner-warn'; pw.textContent = '⚠ Публічний проксі може отримувати HTTP 429 від Steam.'; }
+      else if (state.proxyMode === 'direct') { pw.className = 'banner'; pw.textContent = 'Прямі запити працюють лише без CORS (Scriptable / WKWebView).'; }
+      else { pw.className = 'banner'; pw.textContent = 'Власний Cloudflare Worker без обмежень CORS.'; }
+
+      const sBox = document.getElementById('settingsSteamBox');
+      if (serverStatus.authenticated && serverStatus.user) {
+        sBox.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">${serverStatus.user.avatar ? `<img src="${escapeAttr(serverStatus.user.avatar)}" class="avatar-lg" style="width:42px;height:42px;" />` : ''}<div><strong>${escapeHtml(serverStatus.user.personaName)}</strong><div style="font-size:11px;color:var(--text-2);">${escapeHtml(serverStatus.user.steamId)}</div></div></div>
+          <button class="lg-btn lg-btn-sm lg-btn-red" onclick="disconnectSteam()">Відключити Steam</button>
+        </div>`;
+      } else {
+        sBox.innerHTML = `<p style="font-size:12.5px;color:var(--text-2);margin:0 0 10px;">Офіційна авторизація через Steam OpenID 2.0 (без пароля).</p><button class="lg-btn lg-btn-steam" onclick="connectSteam()">Connect Steam</button>`;
+      }
+
+      const dBox = document.getElementById('serverDiagBox');
+      const pill = (ok, yes, no) => `<span class="badge ${ok ? 'badge-up' : 'badge-warn'}">${ok ? yes : no}</span>`;
+      dBox.innerHTML = `
+        <div class="setting-row"><span>Серверні API (/api/status)</span>${pill(serverStatus.loaded, 'Активно', 'Не задеплоєно')}</div>
+        <div class="setting-row"><span>Gemini API (GEMINI_API_KEY)</span>${pill(serverStatus.geminiConfigured, `Готово (${serverStatus.geminiModel})`, 'Не налаштовано')}</div>
+        <div class="setting-row"><span>База даних PostgreSQL</span>${pill(serverStatus.dbConnected, 'Підключено', serverStatus.dbConfigured ? 'Немає з’єднання' : 'Лише кеш браузера')}</div>
+        <div class="setting-row"><span>Steam OpenID (SESSION_SECRET)</span>${pill(serverStatus.sessionConfigured, 'Готово', 'Не налаштовано')}</div>`;
+
+      const pts = state.favorites.reduce((a, f) => a + (f.history ? f.history.length : 0), 0);
+      const kb = (new Blob([localStorage.getItem(STORAGE_KEY) || '']).size / 1024).toFixed(1);
+      document.getElementById('cachePointsCount').textContent = String(pts);
+      document.getElementById('cacheSizeKB').textContent = `${kb} КБ`;
+    }
+
+    /* ================================================================
+       ACTIONS & MODALS (ITEM DETAIL, IMPORT, WORKER, SCRIPTABLE)
+       ================================================================ */
+    function switchTab(id) {
+      activeTab = id;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${id}`).classList.remove('hidden');
+      renderNav();
+      if (id === 'dashboard' || id === 'ai' || id === 'market') setTimeout(() => renderAll(), 40);
+    }
+    function setTheme(t) { state.theme = t; saveState(); renderAll(); }
+    function setCurrency(c) { state.currency = c; saveState(); renderAll(); if (serverStatus.authenticated) loadInventory(false); showToast(`Валюта: ${CURRENCIES[c].label}`); }
+    function setPriceMode(m) { state.priceMode = m; saveState(); renderAll(); }
+    function setPeriod(p) { state.period = p; saveState(); renderAll(); }
+    function setWidgetSize(s) { state.widgetSize = s; saveState(); renderDashboard(); }
+    function setShowAiLine(v) { state.showAiLine = v; saveState(); renderDashboard(); }
+    function setProxyMode(m) { state.proxyMode = m; saveState(); renderSettings(); }
+    function saveCustomProxy(v) { state.customProxyUrl = v.trim(); saveState(); }
+    function selectActiveItem(hn) { state.activeHashName = hn || null; aiSelectedHash = hn || aiSelectedHash; saveState(); renderAll(); }
+    function selectAiItem(hn) { aiSelectedHash = hn; aiError = null; renderAiTab(); }
+
+    function pinToWidget(hashName, fetchNow = false) {
+      const m = findItem(hashName) || {};
+      getItemOrCreate(hashName, { iconUrl: m.iconUrl, category: m.category, latestPriceCents: m.latestPriceCents || m.unitPriceCents });
+      state.activeHashName = hashName; aiSelectedHash = hashName;
+      saveState(); pushWatchlistToServer(); switchTab('dashboard'); renderAll();
+      if (fetchNow) fetchAndUpdateItem(hashName, true); else showToast('Закріплено у віджеті');
+    }
+    function pinInventoryItem(hashName) {
+      const inv = inventoryState.items.find(i => i.hashName === hashName);
+      if (inv) getItemOrCreate(hashName, { iconUrl: inv.iconUrl, category: inv.category, latestPriceCents: inv.unitPriceCents });
+      pinToWidget(hashName, !inv || !inv.unitPriceCents);
+    }
+    function addMarketFav(hashName) {
+      const m = findItem(hashName) || {};
+      getItemOrCreate(hashName, { iconUrl: m.iconUrl, category: m.category, latestPriceCents: m.latestPriceCents || m.unitPriceCents });
+      saveState(); pushWatchlistToServer(); renderAll();
+      showToast('Додано у Watchlist');
+    }
+    function removeFavorite(hashName) {
+      state.favorites = state.favorites.filter(f => f.hashName !== hashName);
+      if (state.activeHashName === hashName) state.activeHashName = state.favorites[0] ? state.favorites[0].hashName : null;
+      state.compareList = state.compareList.filter(x => x !== hashName);
+      saveState(); pushWatchlistToServer(); renderAll(); showToast('Видалено');
+    }
+    function toggleCompare(hashName) {
+      const i = state.compareList.indexOf(hashName);
+      if (i > -1) state.compareList.splice(i, 1);
+      else {
+        if (state.compareList.length >= 5) { showToast('Максимум 5 предметів для порівняння'); return; }
+        state.compareList.push(hashName);
+      }
+      saveState(); renderAll();
+    }
+    function clearCompare() { state.compareList = []; saveState(); renderAll(); }
+    function refreshActiveItem(fb = true) { if (state.activeHashName) fetchAndUpdateItem(state.activeHashName, fb); else showToast('Оберіть предмет'); }
+
+    function setAutoRefresh(sec) {
+      state.autoRefreshSec = sec; saveState(); renderSettings();
+      if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
+      const lbl = document.getElementById('autoRefreshCountdown');
+      if (!sec) { lbl.textContent = 'Вимкнено'; return; }
+      autoRefreshRemain = sec;
+      autoRefreshTimer = setInterval(() => {
+        autoRefreshRemain--;
+        if (autoRefreshRemain <= 0) { autoRefreshRemain = sec; if (!isRefreshingAll && state.activeHashName) refreshActiveItem(false); }
+        lbl.textContent = `Оновлення через ${Math.floor(autoRefreshRemain / 60)}:${String(autoRefreshRemain % 60).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    async function testConnection() {
+      const box = document.getElementById('connTestResult');
+      box.textContent = 'Перевірка...';
+      try {
+        const raw = await fetchSteam('price', { hashName: 'AK-47 | Redline (Field-Tested)', currency: state.currency });
+        const d = JSON.parse(raw);
+        if (d && d.success) { box.innerHTML = `<span class="up">✓ Успішно: ${escapeHtml(d.lowest_price || d.median_price)}</span>`; setConn('ok', 'Steam API: працює'); }
+      } catch (e) { box.innerHTML = `<span class="down">✗ ${escapeHtml(e.message)}</span>`; setConn('err', 'Помилка'); }
+    }
+
+    function openModal(title, html) {
+      const root = document.getElementById('modalRoot');
+      root.classList.remove('hidden');
+      root.innerHTML = `<div class="modal-bg" onclick="if(event.target===this) closeModal()"><div class="modal-sheet"><div class="card-head"><h3 style="margin:0;font-size:17px;">${escapeHtml(title)}</h3><button class="lg-btn lg-btn-icon lg-btn-sm" onclick="closeModal()">✕</button></div>${html}</div></div>`;
+    }
+    function closeModal() { document.getElementById('modalRoot').classList.add('hidden'); document.getElementById('modalRoot').innerHTML = ''; }
+
+    function openItemDetail(hashName) {
+      const item = findItem(hashName) || { hashName, history: [], category: detectCategory(hashName) };
+      const q = getOwnedQty(hashName);
+      const st = calcStats(item, 'all');
+      const fb = buyerToSellerBreakdown(item.latestPriceCents || item.unitPriceCents);
+      const fc = state.aiForecasts[hashName];
+      openModal(hashName, `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+          <div class="item-thumb" style="width:60px;height:60px;">${thumbHtml(item)}</div>
+          <div style="flex:1;min-width:160px;">
+            <div style="font-size:22px;font-weight:800;" class="tabular">${st.current != null ? formatMoney(st.current) : '—'}</div>
+            <div style="font-size:12px;color:var(--text-2);display:flex;gap:6px;flex-wrap:wrap;">
+              ${q > 0 ? `<span class="badge badge-qty">У вас: x${q} (${formatMoney(st.current * q)})</span>` : ''}
+              <span>${escapeHtml(item.category)}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="lg-btn lg-btn-sm lg-btn-accent" onclick="pinToWidget('${escapeAttr(hashName)}', false);closeModal();">У віджет</button>
+            <button class="lg-btn lg-btn-sm lg-btn-ai" onclick="runAiForecast('${escapeAttr(hashName)}', false);closeModal();switchTab('ai');">AI Forecast</button>
+            <a href="https://steamcommunity.com/market/listings/730/${encodeURIComponent(hashName)}" target="_blank" rel="noopener" class="lg-btn lg-btn-sm">Steam ↗</a>
+          </div>
+        </div>
+        <div class="chart-wrap compact" id="modalChartWrap">
+          <canvas id="modalChart"></canvas>
+          <div id="modalChartTip" class="chart-tip hidden tabular"></div>
+          <div id="modalChartEmpty" class="chart-empty hidden"></div>
+        </div>
+        <div class="stats-grid tabular" style="margin:12px 0;">
+          <div class="stat-tile"><div class="stat-lbl">Початок</div><div class="stat-v">${st.start != null ? formatMoney(st.start) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Середня</div><div class="stat-v">${st.avg != null ? formatMoney(st.avg) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Мін</div><div class="stat-v">${st.min != null ? formatMoney(st.min) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Макс</div><div class="stat-v">${st.max != null ? formatMoney(st.max) : '—'}</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Волатильність</div><div class="stat-v">${st.volPct != null ? st.volPct.toFixed(2) + '%' : '—'}</div></div>
+        </div>
+        ${fb ? `<div style="border-top:1px solid var(--sep);padding-top:10px;font-size:12.5px;" class="tabular">
+          <strong>Комісія Steam (5% + 10% CS2):</strong> Покупець ${formatMoney(fb.buyerCents)} · Steam −${formatMoney(fb.steamFee)} · CS2 −${formatMoney(fb.gameFee)} · <span class="up"><strong>Нетто ${formatMoney(fb.sellerCents)}</strong></span>
+        </div>` : ''}
+      `);
+      setTimeout(() => {
+        drawRichChart('modalChart', 'modalChartWrap', 'modalChartTip', 'modalChartEmpty', { pts: st.pts, forecast: fc, showForecast: true, hashName });
+        bindChartHover('modalChart', 'modalChartWrap', 'modalChartTip', 'modalChartEmpty');
+      }, 30);
+    }
+
+    function addManualPrompt() {
+      openModal('Додати предмет за точною назвою', `
+        <p style="font-size:12.5px;color:var(--text-2);margin:0 0 10px;">Введіть точну англійську назву (<code>market_hash_name</code>):</p>
+        <input id="manualAddInp" class="input" placeholder="AWP | Asiimov (Field-Tested)" />
+        <button class="lg-btn lg-btn-accent" style="width:100%;margin-top:10px;" onclick="const v=document.getElementById('manualAddInp').value.trim();if(v){pinToWidget(v,true);closeModal();}">Додати й оновити ціну</button>
+      `);
+    }
+
+    function openImportModal(mode = 'item') {
+      openModal('Імпорт реальних даних Steam', `
+        <p style="font-size:12.5px;color:var(--text-2);margin:0 0 8px;">Вставте <code>priceoverview</code> JSON, <code>pricehistory</code> JSON, масив <code>var line1=[...]</code> або експорт кешу.</p>
+        <textarea id="importTa" class="textarea" placeholder='[["Dec 01 2026 01: +0", 0.17, "150"], ...]'></textarea>
+        <div id="importMsg" style="font-size:12px;margin-top:6px;"></div>
+        <button class="lg-btn lg-btn-accent" style="width:100%;margin-top:10px;" onclick="doImport('${mode}')">Імпортувати</button>
+      `);
+    }
+    function doImport(mode) {
+      const raw = (document.getElementById('importTa').value || '').trim();
+      const msg = document.getElementById('importMsg');
+      try {
+        let pts = null;
+        if (raw.includes('line1')) {
+          const m = raw.match(/var\s+line1\s*=\s*(\[\[[\s\S]*?\]\])\s*;/);
+          if (!m) throw new Error('Не знайдено var line1=[...].');
+          pts = JSON.parse(m[1]).map(p => ({ t: Date.parse(p[0]), p: Math.round(Number(p[1]) * 100), v: p[2] ? parseInt(String(p[2]).replace(/\D/g, ''), 10) : null })).filter(p => isFinite(p.t) && p.p > 0);
+        } else {
+          const parsed = JSON.parse(raw);
+          if (mode === 'cache' && Array.isArray(parsed) && parsed[0]?.hashName) { state.favorites = parsed; if (!state.activeHashName) state.activeHashName = parsed[0].hashName; saveState(); renderAll(); closeModal(); showToast('Кеш відновлено'); return; }
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.prices) ? parsed.prices : null);
+          if (arr) pts = arr.map(p => ({ t: Date.parse(p[0]), p: Math.round(Number(p[1]) * 100) })).filter(p => isFinite(p.t) && p.p > 0);
+          else if (parsed.lowest_price || parsed.median_price) {
+            const c = parseSteamPriceToCents(parsed.lowest_price || parsed.median_price);
+            pts = [{ t: Date.now(), p: c }];
+          } else throw new Error('Невідомий формат JSON.');
+        }
+        const item = getActiveItem();
+        if (!item) throw new Error('Спочатку оберіть предмет.');
+        const target = getItemOrCreate(item.hashName);
+        target.history = mergeHistory(target.history, pts);
+        const last = target.history[target.history.length - 1];
+        if (last) { target.latestPriceCents = last.p; target.updatedAt = last.t; }
+        saveState(); renderAll(); closeModal(); showToast(`Імпортовано ${pts.length} реальних точок`);
+      } catch (e) { msg.innerHTML = `<span class="down">${escapeHtml(e.message)}</span>`; }
+    }
+
+    function exportCacheJSON() {
+      const b = new Blob([JSON.stringify(state.favorites, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `cs2-market-cache-${new Date().toISOString().slice(0,10)}.json`; a.click();
+    }
+    function clearCache() { state.favorites.forEach(f => f.history = []); state.aiForecasts = {}; saveState(); renderAll(); showToast('Локальний кеш очищено'); }
+
+    function openWorkerModal() {
+      openModal('Cloudflare Worker (альтернативний проксі)', `<p style="font-size:12px;color:var(--text-2);margin:0;">Опціональний проксі, якщо не використовуєте Vercel <code>api/steam.js</code>:</p><pre class="code-pre">export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    const cors = { "Access-Control-Allow-Origin": "*" };
+    if (url.pathname === "/price") {
+      const h = url.searchParams.get("hashName") || "";
+      const c = url.searchParams.get("currency") || "1";
+      const r = await fetch("https://steamcommunity.com/market/priceoverview/?appid=730¤cy=" + c + "&market_hash_name=" + encodeURIComponent(h), { headers: { "User-Agent": "Mozilla/5.0" } });
+      return new Response(await r.text(), { status: r.status, headers: { ...cors, "Content-Type": "application/json" } });
+    }
+    return new Response("CS2 Proxy OK", { headers: cors });
+  }
+};</pre>`);
+    }
+
+    function openScriptableModal() {
+      const item = getActiveItem();
+      const hn = item ? item.hashName : 'Revolution Case';
+      const qty = item ? Math.max(1, getOwnedQty(hn)) : 1;
+      const iconHash = item && item.iconUrl ? item.iconUrl : '';
+      const pObj = PERIODS.find(p => p.id === state.period) || PERIODS[0];
+      const snippet = `// CS2 Market — iOS Scriptable (Варіант 2 + x${qty} + мульти-CDN іконка)
+// Повний файл див. у scriptable/CS2-Market-Widget.js
+const CONFIG = {
+  itemName: ${JSON.stringify(hn)},
+  iconUrl: ${JSON.stringify(iconHash)},
+  quantity: ${qty},
+  currency: ${state.currency},
+  days: ${pObj.days},
+  periodBadge: ${JSON.stringify(pObj.label)},
+  showNet: ${state.priceMode === 'seller' ? 'true' : 'false'},
+  steamLoginSecure: "" // опціонально (нікому не передавайте!)
+};
+// Відкрийте файл scriptable/CS2-Market-Widget.js з проєкту та замініть CONFIG вище.`;
+      openModal('Scriptable (iOS) — Варіант 2', `<p style="font-size:12.5px;color:var(--text-2);margin:0 0 8px;">Поточні параметри віджета для <b>${escapeHtml(hn)}</b>${qty > 1 ? ` (<code>x${qty}</code> в інвентарі)` : ''}. Вставте цей блок <code>CONFIG</code> у верхню частину файлу <code>scriptable/CS2-Market-Widget.js</code>.</p><pre class="code-pre" id="scPre">${escapeHtml(snippet)}</pre><button class="lg-btn lg-btn-accent" style="width:100%;margin-top:10px;" onclick="copyText('scPre')">Скопіювати CONFIG</button>`);
+    }
+
+    function copyText(id) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard?.writeText(txt).then(() => showToast('Скопійовано')).catch(() => showToast('Виділіть і скопіюйте вручну'));
+    }
+    function showToast(msg) {
+      const r = document.getElementById('toastRoot');
+      r.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
+      setTimeout(() => { r.innerHTML = ''; }, 2800);
+    }
+
+    /* ================================================================
+       INIT
+       ================================================================ */
+    document.getElementById('themeToggleBtn').addEventListener('click', () => setTheme(state.theme === 'dark' ? 'light' : 'dark'));
+    document.getElementById('quickRefreshBtn').addEventListener('click', () => refreshActiveItem(true));
+    window.addEventListener('resize', () => { renderAll(); });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab')) activeTab = params.get('tab');
+    if (params.get('steam') === 'connected') showToast('Steam успішно підключено!');
+    if (params.get('steam') === 'error') showToast('Помилка авторизації Steam OpenID');
+
+    initMarketControls();
+    bindChartHover('mainChart', 'mainChartWrap', 'mainChartTip', 'mainChartEmpty');
+    if (state.autoRefreshSec > 0) setAutoRefresh(state.autoRefreshSec);
+    switchTab(activeTab);
+    checkServerStatus();
+  </script>
+</body>
+</html>
